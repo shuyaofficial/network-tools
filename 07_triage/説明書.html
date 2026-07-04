@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>障害トリアージ AI 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#60A5FA; /* ← アプリのアクセント色に置換 */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>障害トリアージ AI</h1>
+    <span class="port">:8607</span>
+  </div>
+  <p class="hero-sub">症状と証拠を貼るだけで、経験豊富なエンジニアのように原因を切り分ける。決定論的ツールにはできない“推論”を担う相棒——このスイートの旗艦AIアプリ。show出力やログの断片から、OSI下位層優先で仮説をランク付けし、次に叩くべき読み取り専用コマンドまで添えて返す。</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。起動前に <code>ANTHROPIC_API_KEY</code> を環境変数として設定しておく（設定方法は03-Dを参照）。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <div class="screen">
+    <div class="bar"><i aria-hidden="true"></i> 障害トリアージ AI <span class="mono" style="color:var(--faint)">claude-sonnet-5</span> <span style="flex:1"></span> <span class="tagm">①</span> 送信告知バー</div>
+    <div class="body">
+      <div class="side">
+        <span class="tagm">②</span><br>
+        保存セッション<br><br>
+        core-sw01 CRC増加<br>&nbsp;&nbsp;2026-07-04 10:12<br>
+        edge-rt01 断続断<br>&nbsp;&nbsp;2026-07-03 21:40
+      </div>
+      <div class="stage">
+        <span class="tagm">③</span> 症状／証拠／補足の入力欄 → <b>解析</b><br><br>
+        <span class="tagm">④</span> 考え中…（思考の要約）<br>
+        <span class="tagm">⑤</span> ### 仮説1: L1物理層のCRCエラー<br>
+        &nbsp;&nbsp;確信度: 中 ／ レイヤー: L1<br>
+        &nbsp;&nbsp;<span class="tagm">⑥</span> <code>show interface Gi0/1</code>（コピー）<br><br>
+        <span class="tagm">⑦</span> 確認コマンドの結果を貼って続ける → <b>続けて解析</b>
+      </div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><span class="k">①</span> 送信告知バー: 「貼り付けた症状・証拠は解析のため Anthropic API に送信されます」。<b>✕</b> で閉じられ、以後は再表示しない（ブラウザに記憶）。</li>
+    <li><span class="k">②</span> 左サイドバー「保存セッション」: 過去に保存した解析の一覧（タイトル・保存日時）。クリックで読み込み、<b>✕</b> で削除。上部の <b>＋ 新規</b> で入力とスレッドをクリア。</li>
+    <li><span class="k">③</span> メイン入力欄: 「症状（何が起きているか）」「証拠（show出力・ログ・状態を貼り付け）」「補足（機器/ベンダー/変更履歴・任意）」の3欄と <b>解析</b> ボタン。<code>Cmd/Ctrl+Enter</code> でも実行できる。解析後は入力欄が折りたたまれ、「入力を編集」で再展開。</li>
+    <li><span class="k">④</span> 考え中ライブ領域: ストリーミング中にモデルの思考要約がリアルタイムで流れる折りたたみ表示（<code>&lt;details&gt;</code>）。完了後は閉じて後から開ける。</li>
+    <li><span class="k">⑤</span> 仮説カード: 「### 仮説N」見出し＋確信度（高/中/低の色分けバッジ）＋レイヤー＋根拠を、確からしい順に表示。</li>
+    <li><span class="k">⑥</span> 確認コマンド行: 読み取り専用コマンドがボタン化され、クリックで即クリップボードにコピー（「コピーしました」表示）。</li>
+    <li><span class="k">⑦</span> 相棒ループ入力欄: 直近の回答の下に「確認コマンドの結果を貼って続ける」欄と <b>続けて解析</b> ボタンが出現し、会話を継続できる。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+
+  <div class="flowbox">
+    <h3><span class="n">A</span> 障害を貼って原因仮説を得る</h3>
+    <ol class="steps">
+      <li>「症状」欄に何が起きているかを書く（例: 特定拠点への ping が不定期に切れる。日中に多い）。</li>
+      <li>「証拠」欄に <code>show</code> / <code>display</code> 出力やログをそのまま貼り付ける。「補足」欄には機器・ベンダー・直近の変更履歴を任意で書く。</li>
+      <li><b>解析</b> をクリック（または <code>Cmd/Ctrl+Enter</code>）。考え中ライブ領域に思考の要約がストリーミングされ、続いて仮説がランク付けされて順次表示される。</li>
+      <li>各仮説には確信度・レイヤー・根拠・確認コマンドが付く。証拠に無い事実は「直接の証拠なし・状況からの推定」と明記される仕様。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">B</span> 確認コマンドの結果で絞り込む（相棒ループ）</h3>
+    <ol class="steps">
+      <li>提示された確認コマンド（読み取り専用のみ）をクリックしてコピーし、実機で実行する。</li>
+      <li>回答の下に現れる「確認コマンドの結果を貼って続ける」欄に、その出力をそのまま貼り付ける。</li>
+      <li><b>続けて解析</b> をクリック（欄内でも <code>Cmd/Ctrl+Enter</code>）。それまでの会話履歴＋新しい証拠を踏まえて仮説が更新され、確信度やランキングが変わる。</li>
+      <li>この相棒ループは何度でも繰り返せる。フォローアップ欄は常に最新のターンにのみ表示される。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">C</span> セッションを保存/再開する</h3>
+    <ol class="steps">
+      <li>解析を1回以上行うと、トップバーに <b>このセッションを保存</b> ボタンが有効になる。クリックすると会話全体（症状・証拠・全ターンの回答）が保存される。タイトルは最初の入力の先頭行から自動生成。</li>
+      <li>左サイドバー「保存セッション」に一覧され、クリックで読み込み（読み取り専用の表示として復元、続けて相棒ループはできない）。</li>
+      <li>不要になったセッションは一覧の <b>✕</b> から削除できる（確認ダイアログあり）。</li>
+      <li><b>＋ 新規</b> で入力欄とスレッドをクリアし、別の障害の解析を始められる。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">D</span> APIキーを設定する</h3>
+    <ol class="steps">
+      <li>環境変数 <code>ANTHROPIC_API_KEY</code> を設定してから <code>start.sh</code> を起動する。未設定のままアクセスすると、トップバーのモデルバッジが赤いドットになり、「ANTHROPIC_API_KEY が未設定です」という警告が出る。</li>
+      <li>使用モデルは既定で <code>claude-sonnet-5</code>。環境変数 <code>NT_TRIAGE_MODEL</code> に <code>claude-opus-4-8</code> 等を設定すると切り替わる。トップバーのモデルバッジに現在のモデル名が常時表示される。</li>
+      <li>キーが無い状態で <b>解析</b> を押すとエラーメッセージが表示されるだけで、アプリは落ちない。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  <table>
+    <thead><tr><th>機能</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>ストリーミング解析</td><td>症状・証拠・補足を送信すると、SSE（Server-Sent Events）で応答がリアルタイムに流れてくる。</td></tr>
+      <tr><td>思考ライブ表示</td><td>モデルの思考の要約が回答本文より先に折りたたみ領域へストリーミング表示される。完了後は閉じて後から開閉可能。</td></tr>
+      <tr><td>仮説ランキング</td><td>原因仮説を確からしい順に最大5件、確信度（高/中/低）・レイヤー（L1〜上位/設定/環境）・根拠つきで提示。</td></tr>
+      <tr><td>確認コマンドのワンクリックコピー</td><td>各仮説に添えられた読み取り専用の確認コマンドはボタン化されており、クリック1つでクリップボードにコピーできる。</td></tr>
+      <tr><td>相棒ループ</td><td>確認コマンドの実行結果を貼って「続けて解析」すると、会話履歴を踏まえて仮説が更新される。何度でも継続可能。</td></tr>
+      <tr><td>セッション保存</td><td>解析の全会話（症状・証拠・全ターンの回答）を1件として保存・一覧表示・読み込み・削除できる。</td></tr>
+      <tr><td>モデル切替</td><td>環境変数 <code>NT_TRIAGE_MODEL</code> で使用モデルを切替可能（既定 <code>claude-sonnet-5</code>）。現在のモデル名はトップバーに常時表示。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+
+  <details>
+    <summary>APIキーはどこに保存される？</summary>
+    <div class="a">保存されない。環境変数 <code>ANTHROPIC_API_KEY</code> から実行時に読み取るだけで、画面にもログにも保存データにも一切残らない。トップバーのモデルバッジは認証の有無（緑=あり／赤=なし）のみを示し、キー値そのものは返さない設計。</div>
+  </details>
+
+  <details>
+    <summary>貼った内容はどこへ送られる？</summary>
+    <div class="a">解析のため Anthropic API に送信される。画面上部の告知バーで明示されている通りで、機密情報（実パスワード・個人情報等）を含む出力を貼らないよう注意する。</div>
+  </details>
+
+  <details>
+    <summary>AIが機器を操作することはある？</summary>
+    <div class="a">ない。このアプリは助言役に徹し、機器には一切触れない。提示される確認コマンドは <code>show</code> / <code>display</code> / <code>ping</code> / <code>traceroute</code> 等の読み取り専用に限定され、設定変更・投入系コマンド（<code>no</code>, <code>shutdown</code>, <code>clear</code>, <code>reload</code>, <code>write</code>, <code>configure</code> 等）はシステムプロンプトのレベルで提案しない設計になっている。</div>
+  </details>
+
+  <details>
+    <summary>仮説が的外れなときは？</summary>
+    <div class="a">証拠を増やすとよい。「不足している情報」欄に挙げられた項目を埋めるか、提示された確認コマンドの結果を相棒ループ（03-B）で貼って続けて解析する。確信度が「低」の仮説は、証拠不足のサインとして正直に表示される仕様。</div>
+  </details>
+
+  <details>
+    <summary>モデルを変えたい</summary>
+    <div class="a">環境変数 <code>NT_TRIAGE_MODEL</code> に使いたいモデル名（例: <code>claude-opus-4-8</code>）を設定してから起動する。未設定時は <code>claude-sonnet-5</code> が使われる。</div>
+  </details>
+
+  <details>
+    <summary>応答が遅い/止まる</summary>
+    <div class="a">モデルが思考している間は「考え中…（思考の要約）」ライブ領域に進捗が流れる。サーバは無出力が続いても15秒ごとにkeepaliveを送って接続を維持するため、しばらく待てば再開することが多い。それでも止まる場合はネットワーク接続かAPIキーの有効性を確認する。</div>
+  </details>
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  <table>
+    <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>data/sessions/&lt;16桁hex&gt;.json</code></td><td>保存した解析セッション（タイトル・全会話メッセージ）。ディレクトリ・ファイルともパーミッション 0700 / 0600。</td></tr>
+    </tbody>
+  </table>
+  <div class="note">APIキーは環境変数からのみ読み取り、保存も画面表示もされない。貼り付けた症状・証拠・補足は解析のため外部API（Anthropic）へ送信される。サーバは常に 127.0.0.1 固定でLAN上には公開されない。<code>data/</code> 配下はgit管理から除外される。</div>
+</section>
+
+<footer>
+  07_triage 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>

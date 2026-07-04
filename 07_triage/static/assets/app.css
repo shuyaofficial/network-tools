@@ -1,0 +1,308 @@
+:root { --accent: #60A5FA; } /* blue-400 — 07_triage 固有アクセント */
+
+/* ============================================================
+   障害トリアージ AI 固有スタイル
+   base.css のクラス（card / btn / field / badge / dot / empty 等）を最大活用し、
+   ここには「入力パネル・会話スレッド・思考表示・Markdown整形」の固有装飾のみを書く。
+   アニメは transform / opacity のみ。primary ボタンは画面に1つ。
+   ============================================================ */
+
+/* ---------- topbar モデルバッジ ---------- */
+.topbar #model-badge { gap: 6px; }
+.topbar #model-name { font-size: .82em; }
+
+/* ---------- 送信告知バー ---------- */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px var(--pad);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-1));
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-sm);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.notice.hidden { display: none; }
+.notice-ico { color: var(--accent); flex-shrink: 0; }
+.notice strong { color: var(--text); font-weight: 600; }
+.notice-close {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--faint);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.notice-close:hover { color: var(--text); background: var(--card); }
+
+/* ---------- サイドバー ---------- */
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.side-title {
+  font-size: var(--t-sm);
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+.session-list { display: flex; flex-direction: column; gap: 4px; }
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.session-item:hover { background: var(--card); border-color: var(--line); }
+.session-item.active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.session-item .si-body { min-width: 0; flex: 1; }
+.session-item .si-title {
+  font-size: var(--t-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.session-item .si-time { font-size: var(--t-sm); color: var(--faint); }
+.session-item .si-del {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--faint);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.session-item:hover .si-del { opacity: 1; }
+.session-item .si-del:hover { color: var(--err); background: color-mix(in srgb, var(--err) 12%, transparent); }
+.side-empty { margin-top: 4px; }
+.side-empty.hidden { display: none; }
+
+/* ---------- 入力パネル ---------- */
+.main { max-width: 940px; margin: 0 auto; width: 100%; }
+.input-panel { padding: 0; overflow: hidden; }
+.input-body { padding: var(--pad); display: flex; flex-direction: column; gap: var(--gap); }
+.panel-heading {
+  font-size: var(--t-lg);
+  font-weight: 600;
+  letter-spacing: .01em;
+  margin-bottom: 2px;
+}
+.in-symptoms { min-height: 54px; }
+.in-evidence { min-height: 200px; line-height: 1.5; }
+.input-actions { display: flex; align-items: center; gap: var(--gap); margin-top: 2px; }
+.run-hint { font-size: var(--t-sm); }
+
+.input-collapsed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--pad);
+}
+.input-collapsed.hidden { display: none; }
+.input-body.hidden { display: none; }
+
+/* ---------- 会話スレッド ---------- */
+.thread { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
+.thread:empty { margin-top: 0; }
+.thread-empty { margin-top: 18px; }
+.thread-empty.hidden { display: none; }
+.sample-hint { font-size: var(--t-sm); margin-top: 2px; }
+
+.turn { display: flex; flex-direction: column; gap: 10px; animation: turn-in var(--dur) var(--ease); }
+@keyframes turn-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ユーザー投稿（症状・証拠）— 折りたたみ可能な引用調 */
+.turn-user {
+  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  padding: 8px 12px;
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  white-space: pre-wrap;
+  max-height: 8.5em;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+.turn-user.expanded { max-height: none; }
+.turn-user::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2.2em;
+  background: linear-gradient(transparent, var(--bg-2));
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.turn-user.expanded::after { opacity: 0; }
+.turn-user .tu-label {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  letter-spacing: .06em;
+  color: var(--faint);
+  margin-bottom: 4px;
+}
+
+/* アシスタント回答 */
+.turn-assistant {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--pad);
+}
+
+/* 思考の折りたたみライブ領域 */
+.thinking {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+.thinking[hidden] { display: none; }
+.thinking-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: var(--faint);
+  font-size: var(--t-sm);
+  list-style: none;
+  user-select: none;
+}
+.thinking-summary::-webkit-details-marker { display: none; }
+.thinking-pulse {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.thinking.live .thinking-pulse { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.thinking-body {
+  padding: 4px 12px 12px;
+  color: var(--faint);
+  font-size: .82em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+/* ---------- 回答本文 Markdown 整形 ---------- */
+.answer { line-height: 1.7; }
+.answer.empty { color: var(--faint); }
+.answer .md-h2 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  margin: 18px 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.answer .md-h2:first-child { margin-top: 2px; }
+.answer .md-h3 {
+  font-size: .96rem;
+  font-weight: 600;
+  margin: 14px 0 6px;
+  color: var(--text);
+}
+/* 仮説見出しは accent の縦線で計器感を出す */
+.answer .md-h3.hypothesis {
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+}
+.answer p { margin: 6px 0; }
+.answer strong { color: var(--text); font-weight: 700; }
+.answer ul { margin: 6px 0; padding-left: 20px; }
+.answer li { margin: 3px 0; }
+.answer code.inline {
+  font-family: var(--font-mono);
+  font-size: .86em;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--text);
+}
+
+/* 確信度バッジ（本文中の強調ラベルに色を与える） */
+.answer .conf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: .82em;
+  font-weight: 600;
+  border: 1px solid var(--line);
+}
+.answer .conf.high { color: var(--ok);   border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.answer .conf.mid  { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.answer .conf.low  { color: var(--faint); }
+
+/* 確認コマンド行 — mono + ワンクリックコピー */
+.answer .cmd-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+.answer .cmd-label { color: var(--muted); font-size: var(--t-sm); }
+.answer .cmd {
+  font-family: var(--font-mono);
+  font-size: .86em;
+  background: var(--bg-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: var(--radius-sm);
+  padding: 3px 9px;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+.answer .cmd:hover { background: color-mix(in srgb, var(--accent) 14%, var(--bg-2)); }
+.answer .cmd:active { transform: scale(.97); }
+.answer .cmd.copied { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.answer .cmd-note { color: var(--muted); font-size: var(--t-sm); }
+
+.answer .err-text { color: var(--err); }
+
+/* 回答内ステータス（スピナー） */
+.turn-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  margin-top: 8px;
+}
+.turn-status[hidden] { display: none; }
+
+/* ---------- 相棒ループ（フォローアップ） ---------- */
+.followup { margin-top: 4px; }
+.followup.hidden { display: none; }
+.followup-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+
+/* ---------- レスポンシブ ---------- */
+@media (max-width: 720px) {
+  .sidebar { display: none; }
+  .main { max-width: none; }
+}

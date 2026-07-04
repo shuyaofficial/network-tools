@@ -142,26 +142,26 @@
 <div class="wrap">
 
 <header>
-  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i style="background:#60A5FA;box-shadow:0 0 14px color-mix(in srgb,#60A5FA 60%,transparent)"></i></div>
   <h1>ネットワークツール</h1>
-  <p class="hero-sub">ネットワークエンジニアの実務・検証のための、完全に独立した6つのアプリケーション。
-  それぞれが自分のフォルダだけで完結し、1コマンドで起動する。</p>
-  <p class="hero-meta">構築レポート — 2026-07-04</p>
+  <p class="hero-sub">ネットワークエンジニアの実務・検証のための、完全に独立した7つのアプリケーション。
+  6つの決定論的な道具に、AIによる切り分けの相棒が1つ。それぞれが自分のフォルダだけで完結し、1コマンドで起動する。</p>
+  <p class="hero-meta">構築レポート — 2026-07-04（07 障害トリアージ AI を追加）</p>
 
   <div class="stats">
-    <div class="stat rv"><div class="n">6</div><div class="k">独立アプリ</div></div>
-    <div class="stat rv"><div class="n">82</div><div class="k">実装ファイル</div></div>
-    <div class="stat rv"><div class="n">1.0<small>万行</small></div><div class="k">実装コード（同梱資産除く）</div></div>
-    <div class="stat rv"><div class="n mono" style="font-size:1.3rem;padding-top:8px">8601–8606</div><div class="k">固定ポート（同時起動可）</div></div>
-    <div class="stat rv"><div class="n">9</div><div class="k">監査・検証での修正</div></div>
+    <div class="stat rv"><div class="n">7</div><div class="k">独立アプリ</div></div>
+    <div class="stat rv"><div class="n">100</div><div class="k">実装ファイル</div></div>
+    <div class="stat rv"><div class="n">1.2<small>万行</small></div><div class="k">実装コード（同梱資産除く）</div></div>
+    <div class="stat rv"><div class="n mono" style="font-size:1.3rem;padding-top:8px">8601–8607</div><div class="k">固定ポート（同時起動可）</div></div>
+    <div class="stat rv"><div class="n">1</div><div class="k">AIならではの相棒</div></div>
   </div>
 </header>
 
 <section class="sec">
   <div class="sec-label">01 — LINEUP</div>
-  <h2>6つのアプリ</h2>
+  <h2>7つのアプリ</h2>
   <p class="lede">スタックは全アプリ共通 —— FastAPI（Python 3.14）＋ ビルド不要の単一ページUI。
-  アクセントカラーは1アプリ1色。</p>
+  アクセントカラーは1アプリ1色。6つは決定論的な道具、7つ目はAIによる推論の相棒。</p>
 
   <div class="apps">
     <div class="app rv" style="--ac:var(--a1)">
@@ -199,6 +199,12 @@
       <div class="nm"><i></i>ターミナル</div>
       <p class="ds">Mac用のTeraTerm代替。タブ・自動ログ・マクロ送信・シリアルまで、ブラウザで完結する本格ターミナル。</p>
       <div class="chips"><span class="chip">SSH / telnet / シリアル</span><span class="chip">自動セッションログ</span><span class="chip">プロンプト待ちマクロ</span><span class="chip">複数行ペースト確認</span></div>
+    </div>
+    <div class="app rv" style="--ac:#60A5FA">
+      <div class="no">07_triage</div><div class="port">:8607</div>
+      <div class="nm"><i></i>障害トリアージ AI</div>
+      <p class="ds">症状と証拠（show出力・ログ）を貼ると、経験豊富なエンジニアのように原因をランク付け。決定論的ツールにはできない“推論”を担う。</p>
+      <div class="chips"><span class="chip">仮説ランキング</span><span class="chip">読み取り専用の確認コマンド</span><span class="chip">ライブストリーミング</span><span class="chip">相棒ループで絞り込み</span></div>
     </div>
   </div>
 </section>
