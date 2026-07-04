@@ -35,11 +35,26 @@ async function loadAll() {
       lastSample: status[t.id]?.last_sample || null,
       lossPct60: status[t.id]?.loss_pct_60 ?? null,
       samples: [],
+      outageCount: 0,
+      inOutage: false,
     });
   }
 
   render();
   connectStream();
+  if (typeof NTSession !== "undefined") NTSession.init();
+}
+
+/* ---------- 選択ヘルパ（他モジュールから利用） ---------- */
+
+function getSelectedTargetIds() {
+  return [...state.targets.values()]
+    .filter((e) => e.els?.select?.checked)
+    .map((e) => e.target.id);
+}
+
+function getAllTargetIds() {
+  return [...state.targets.keys()];
 }
 
 /* ---------- 描画 ---------- */
@@ -73,12 +88,15 @@ function buildCard(entry) {
   node.dataset.targetId = entry.target.id;
 
   const els = {
+    select: NT.qs('[data-el="select"]', node),
     dot: NT.qs('[data-el="dot"]', node),
     name: NT.qs('[data-el="name"]', node),
     host: NT.qs('[data-el="host"]', node),
     rtt: NT.qs('[data-el="rtt"]', node),
     loss: NT.qs('[data-el="loss"]', node),
     canvas: NT.qs('[data-el="canvas"]', node),
+    outageBadge: NT.qs('[data-el="outage-badge"]', node),
+    outageCount: NT.qs('[data-el="outage-count"]', node),
   };
 
   els.name.textContent = entry.target.name;
@@ -89,6 +107,12 @@ function buildCard(entry) {
   NT.qs('[data-act="csv"]', node).addEventListener("click", () => downloadCsv(entry.target));
   NT.qs('[data-act="delete"]', node).addEventListener("click", () => deleteTarget(entry.target));
   NT.qs('[data-act="menu-delete"]', node).addEventListener("click", () => deleteTarget(entry.target));
+  NT.qs('[data-act="traceroute"]', node).addEventListener("click", () => {
+    if (typeof NTModals !== "undefined") NTModals.runTraceroute(entry.target);
+  });
+  els.outageCount.addEventListener("click", () => {
+    if (typeof NTModals !== "undefined") NTModals.showOutages(entry.target);
+  });
 
   entry.els = els;
   applyCardState(entry);
@@ -118,6 +142,11 @@ function applyCardState(entry) {
   const node = els.canvas.closest(".target-card");
   const toggleBtn = NT.qs('[data-act="toggle"]', node);
   toggleBtn.textContent = entry.running ? "停止" : "開始";
+
+  els.outageBadge.classList.toggle("hidden", !entry.inOutage);
+  const outageCount = entry.outageCount || 0;
+  els.outageCount.textContent = `断${outageCount}`;
+  els.outageCount.classList.toggle("hidden", outageCount === 0);
 
   drawSparkline(entry);
 }
@@ -241,6 +270,15 @@ function openAddModal() {
         <label for="f-interval">監視間隔（秒・0.2〜10）</label>
         <input class="input mono" id="f-interval" type="number" min="0.2" max="10" step="0.1" value="1.0">
       </div>
+      <div class="field">
+        <label for="f-src-ip">送信元IP（任意）</label>
+        <input class="input mono" id="f-src-ip" placeholder="例: 192.168.1.10">
+        <span class="error-msg hidden" id="f-src-ip-err"></span>
+      </div>
+      <div class="field">
+        <label for="f-size">パケットサイズ（任意・既定56）</label>
+        <input class="input mono" id="f-size" type="number" min="1" max="65500" step="1" placeholder="56">
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn" data-act="cancel">キャンセル</button>
@@ -256,6 +294,8 @@ function openAddModal() {
     const host = NT.qs("#f-host", wrap).value.trim();
     const group = NT.qs("#f-group", wrap).value.trim();
     const interval = parseFloat(NT.qs("#f-interval", wrap).value) || 1.0;
+    const srcIpRaw = NT.qs("#f-src-ip", wrap).value.trim();
+    const sizeRaw = NT.qs("#f-size", wrap).value.trim();
     const errEl = NT.qs("#f-host-err", wrap);
 
     if (!name) {
@@ -269,10 +309,14 @@ function openAddModal() {
       return;
     }
 
+    const body = { name, host, group, interval };
+    if (srcIpRaw) body.src_ip = srcIpRaw;
+    if (sizeRaw) body.size = parseInt(sizeRaw, 10);
+
     try {
       const created = await NT.api("/api/targets", {
         method: "POST",
-        body: { name, host, group, interval },
+        body,
       });
       state.targets.set(created.id, {
         target: created,
@@ -280,6 +324,8 @@ function openAddModal() {
         lastSample: null,
         lossPct60: null,
         samples: [],
+        outageCount: 0,
+        inOutage: false,
       });
       render();
       close();
@@ -305,8 +351,11 @@ function connectStream() {
     } catch (_) {
       return;
     }
-    if (data.type !== "sample") return;
-    onSample(data);
+    if (data.type === "sample") {
+      onSample(data);
+    } else if (data.type === "outage") {
+      onOutage(data);
+    }
   };
 
   eventSource.onerror = () => {
@@ -335,6 +384,18 @@ function onSample(data) {
 
   applyCardState(entry);
   updateRunningBadge();
+}
+
+function onOutage(data) {
+  const entry = state.targets.get(data.target_id);
+  if (!entry) return;
+  if (data.event === "start") {
+    entry.inOutage = true;
+    entry.outageCount = (entry.outageCount || 0) + 1;
+  } else if (data.event === "end") {
+    entry.inOutage = false;
+  }
+  applyCardState(entry);
 }
 
 /* ---------- topbar配線 ---------- */

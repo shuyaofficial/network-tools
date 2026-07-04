@@ -15,10 +15,16 @@
       <h1 class="app-name">Ping実行・確認</h1>
       <span class="app-sub">port 8602</span>
       <span class="badge accent" id="running-badge">実行中 0</span>
+      <span class="badge err hidden" id="session-badge">試験中 00:00・対象0</span>
       <span class="spacer"></span>
-      <button class="btn btn-ghost" id="btn-add-target">＋ ターゲット追加</button>
+      <button class="btn btn-ghost" id="btn-reports">レポート</button>
+      <button class="btn btn-ghost" id="btn-stop-selected">選択を停止</button>
+      <button class="btn btn-ghost" id="btn-start-selected">選択を開始</button>
       <button class="btn btn-ghost" id="btn-stop-all">全て停止</button>
-      <button class="btn btn-primary" id="btn-start-all">全て開始</button>
+      <button class="btn btn-ghost" id="btn-start-all">全て開始</button>
+      <button class="btn btn-ghost" id="btn-add-target">＋ ターゲット追加</button>
+      <button class="btn btn-ghost hidden" id="btn-session-ping-stop">Pingのみ停止</button>
+      <button class="btn btn-primary" id="btn-session-primary">試験開始</button>
     </header>
 
     <div class="layout">
@@ -40,8 +46,11 @@
   <template id="tpl-target-card">
     <div class="card target-card">
       <div class="tc-head">
+        <input type="checkbox" class="tc-select" data-el="select" aria-label="選択">
         <span class="dot idle" data-el="dot"></span>
         <span class="tc-name" data-el="name"></span>
+        <span class="badge err tc-outage-badge hidden" data-el="outage-badge">断中</span>
+        <button class="badge tc-outage-count hidden" data-el="outage-count" data-act="show-outages" title="断イベント一覧">断0</button>
         <span class="spacer"></span>
         <button class="btn btn-sm btn-ghost" data-act="menu-delete" title="削除">✕</button>
       </div>
@@ -53,6 +62,7 @@
       <canvas class="tc-spark" data-el="canvas" width="260" height="52"></canvas>
       <div class="tc-actions">
         <button class="btn btn-sm" data-act="toggle">開始</button>
+        <button class="btn btn-sm btn-ghost" data-act="traceroute">経路確認</button>
         <button class="btn btn-sm btn-ghost" data-act="csv">CSV</button>
         <button class="btn btn-sm btn-danger" data-act="delete">削除</button>
       </div>
@@ -61,5 +71,7 @@
 
   <script src="/assets/base.js"></script>
   <script src="/assets/app.js"></script>
+  <script src="/assets/js/session.js"></script>
+  <script src="/assets/js/modals.js"></script>
 </body>
 </html>

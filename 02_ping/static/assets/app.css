@@ -18,12 +18,28 @@
   align-items: center;
   gap: 8px;
 }
+.tc-select {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 .tc-name {
   font-weight: 600;
   font-size: var(--t-lg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.tc-outage-badge,
+.tc-outage-count {
+  flex-shrink: 0;
+}
+.tc-outage-count {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 .tc-host {
   color: var(--muted);

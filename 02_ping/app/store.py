@@ -12,6 +12,7 @@ from app.models import Target
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 TARGETS_FILE = DATA_DIR / "targets.json"
+REPORTS_DIR = DATA_DIR / "reports"
 
 _lock = threading.Lock()
 
@@ -20,6 +21,12 @@ def ensure_data_dir() -> None:
     """data/ ディレクトリを mode 0700 で確保する。"""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     os.chmod(DATA_DIR, 0o700)
+
+
+def ensure_reports_dir() -> None:
+    """data/reports/ ディレクトリを mode 0700 で確保する。"""
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    os.chmod(REPORTS_DIR, 0o700)
 
 
 def load_targets() -> list[Target]:

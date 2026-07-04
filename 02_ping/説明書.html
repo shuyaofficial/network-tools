@@ -142,9 +142,9 @@
     </div>
   </div>
   <ul class="legend">
-    <li><span class="k">①</span> topbar: 実行中バッジ（監視中のターゲット数）と一括操作ボタン。サイドバーはなく、作業領域全体がカードグリッド。</li>
-    <li><span class="k">②</span> ターゲットカード: 状態ドット（idle/ok/err）＋名前、ホスト（等幅表示）、現在RTTの大きな数字、直近loss%を表示。</li>
-    <li><span class="k">③</span> スパークライン: 直近サンプルのRTTを折れ線で、失敗サンプルを赤い点で描画するCanvas。カード下部の <b style="color:var(--text)">開始/停止</b> ・ <b style="color:var(--text)">CSV</b> ・ <b style="color:var(--text)">削除</b> と併記される。</li>
+    <li><span class="k">①</span> topbar: 実行中バッジ（監視中のターゲット数）と一括操作ボタン。試験中は「試験中 mm:ss・対象N」の赤バッジが追加表示される。サイドバーはなく、作業領域全体がカードグリッド。</li>
+    <li><span class="k">②</span> ターゲットカード: 左端の選択チェックボックス、状態ドット（idle/ok/err）＋名前、断中バッジ（赤）、断イベント件数バッジ（クリックで一覧モーダル表示）、ホスト（等幅表示）、現在RTTの大きな数字、直近loss%を表示。</li>
+    <li><span class="k">③</span> スパークライン: 直近サンプルのRTTを折れ線で、失敗サンプルを赤い点で描画するCanvas。カード下部の <b style="color:var(--text)">開始/停止</b> ・ <b style="color:var(--text)">経路確認</b> ・ <b style="color:var(--text)">CSV</b> ・ <b style="color:var(--text)">削除</b> と併記される。</li>
   </ul>
 </section>
 
@@ -180,6 +180,35 @@
     </ol>
   </div>
 
+  <div class="flowbox">
+    <h3><span class="n">D</span> 障害試験を実施してレポートを出す</h3>
+    <ol class="steps">
+      <li>試験したいターゲットのカードでチェックボックスを選択する（0件のまま <b>試験開始</b> を押すと、全ターゲットを対象にするか確認される）。</li>
+      <li>topbarの <b>試験開始</b> を押す。選択（または全ターゲット）の断イベント記録がリセットされ、監視が開始される。試験中は「試験中 mm:ss・対象N」のバッジが表示される。</li>
+      <li>障害を再現・観察したら、topbarの <b>停止＋Traceroute</b> を押す（レポートを作らずPing監視だけ止めたい場合は <b>Pingのみ停止</b>）。</li>
+      <li><b>停止＋Traceroute</b> は対象ホストへのtracerouteを実行してからレポートを生成する（最大45秒/ホスト、混雑時は数十秒待つ場合がある）。</li>
+      <li>完了すると通知にレポート名が表示される。topbarの <b>レポート</b> から一覧・閲覧・ダウンロードできる。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">E</span> 経路を確認する</h3>
+    <ol class="steps">
+      <li>カードの <b>経路確認</b> を押す。</li>
+      <li>traceroute実行中はスピナー付きのモーダルが表示される（最大45秒）。</li>
+      <li>完了すると経路の生出力がモーダルに表示される。タイムアウト時はその旨が表示される。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">F</span> 送信元IP・パケットサイズを指定する</h3>
+    <ol class="steps">
+      <li><b>＋ ターゲット追加</b> のモーダルで「送信元IP（任意）」「パケットサイズ（任意・既定56）」を入力する。</li>
+      <li>送信元IPはIPv4形式のみ有効（例: 192.168.1.10）。未入力なら既定の経路が使われる。</li>
+      <li>パケットサイズは1〜65500バイトの範囲で指定できる。未入力ならpingの既定値（56バイト）になる。</li>
+    </ol>
+  </div>
+
 </section>
 
 <section class="sec">
@@ -197,6 +226,12 @@
       <tr><td>CSVエクスポート</td><td>ターゲットごとの履歴（ts / rtt_ms / ok）をCSVでダウンロードする。</td></tr>
       <tr><td>削除</td><td>ターゲットを監視停止のうえ一覧から削除する（確認ダイアログあり）。</td></tr>
       <tr><td>自動再接続</td><td>ブラウザとサーバ間のSSE接続が切れた場合、3秒後に自動で再接続する。</td></tr>
+      <tr><td>断イベント記録</td><td>連続失敗を検知すると断イベントを記録し、復旧時に継続秒数を確定する。カードの断バッジ・断件数バッジから確認できる。</td></tr>
+      <tr><td>障害試験モード</td><td>選択（または全）ターゲットの断イベント記録をリセットして監視を開始し、停止時に断サマリー・応答時間統計・traceroute結果を1つのレポートにまとめる。</td></tr>
+      <tr><td>Traceroute</td><td>カード単位の「経路確認」、または試験停止時の一括実行の2通りで、対象ホストへの経路を1回だけ確認する（最大45秒）。</td></tr>
+      <tr><td>送信元IP</td><td>ターゲットごとにpingの送信元IPをIPv4形式で指定できる（任意・未指定なら既定経路）。</td></tr>
+      <tr><td>パケットサイズ</td><td>ターゲットごとにpingのペイロードサイズを1〜65500バイトで指定できる（任意・既定56バイト）。</td></tr>
+      <tr><td>選択一括操作</td><td>カードのチェックボックスで複数選択し、「選択を開始」「選択を停止」で対象のみ一括操作できる。</td></tr>
     </tbody>
   </table>
 </section>
@@ -230,6 +265,21 @@
     <div class="a">監視間隔は0.2秒が下限。それより短い値は指定できず、モーダルの入力欄でも0.2未満は許可されない。</div>
   </details>
 
+  <details>
+    <summary>tracerouteが遅い・タイムアウトする</summary>
+    <div class="a">経路上にICMP/UDPへ応答しないホップがあると、1ホップあたり待ち時間がかかることがある。1ホスト最大45秒でタイムアウトし、その旨がレポート・モーダルに表示される。試験停止時の一括traceroute全体には180秒の上限がある。</div>
+  </details>
+
+  <details>
+    <summary>1回の失敗で断になる理由（旧ツール互換・閾値は将来対応）</summary>
+    <div class="a">現在の断判定は連続失敗1回で「断」開始とみなす（旧ツール互換のための暫定値）。将来的に閾値を設定可能にする予定だが、現時点では固定値。</div>
+  </details>
+
+  <details>
+    <summary>レポートはどこ？（data/reports/、git除外）</summary>
+    <div class="a"><code class="mono">data/reports/</code> にサーバが生成したテキストファイルとして保存される（ファイル名はサーバ側で自動採番）。<code class="mono">data/</code> はgit管理対象外のため、リポジトリには含まれない。</div>
+  </details>
+
 </section>
 
 <section class="sec">
@@ -238,11 +288,12 @@
   <table>
     <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td><code class="mono">data/targets.json</code></td><td>登録済みターゲット定義（id・名前・ホスト・グループ・監視間隔）のみ。認証情報は含まない。</td></tr>
+      <tr><td><code class="mono">data/targets.json</code></td><td>登録済みターゲット定義（id・名前・ホスト・グループ・監視間隔・送信元IP・パケットサイズ）のみ。認証情報は含まない。</td></tr>
+      <tr><td><code class="mono">data/reports/</code></td><td>障害試験モードが生成したレポート（テキスト）。ファイル名はサーバ側で自動採番（<code class="mono">試験_YYYYMMDD-HHMMSS.txt</code>）し、取得APIは許可パターン一致のもののみ返す。</td></tr>
     </tbody>
   </table>
   <div class="note ok">
-    ping実行はmacOS標準の <code class="mono">/sbin/ping</code> を1発ずつ実行する方式で、sudoは不要。127.0.0.1固定でLANには公開されない。RTT履歴自体はメモリ上のみに保持され、targets.json には残らない。
+    ping実行はmacOS標準の <code class="mono">/sbin/ping</code> を1発ずつ実行する方式で、sudoは不要。traceroute実行も同様に <code class="mono">/usr/sbin/traceroute</code> をリスト引数渡しで実行する（シェル経由なし）。127.0.0.1固定でLANには公開されない。RTT履歴自体はメモリ上のみに保持され、targets.json には残らない。
   </div>
 </section>
 

@@ -10,12 +10,20 @@ from pydantic import BaseModel, Field, field_validator
 # ホスト名/IPv4/IPv6を緩く許可する正規表現。シェル特殊文字は一切許可しない。
 HOST_PATTERN = re.compile(r"^[A-Za-z0-9._:-]{1,253}$")
 
+# 送信元IPはIPv4厳密形式のみ許可する（-S に渡す値。シェル特殊文字は一切許可しない）。
+IPV4_PATTERN = re.compile(
+    r"^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$"
+)
+
 MIN_INTERVAL = 0.2
 MAX_INTERVAL = 10.0
 DEFAULT_INTERVAL = 1.0
 
 MIN_ONESHOT_COUNT = 1
 MAX_ONESHOT_COUNT = 20
+
+MIN_PACKET_SIZE = 1
+MAX_PACKET_SIZE = 65500
 
 
 def validate_host(value: str) -> str:
@@ -27,6 +35,15 @@ def validate_host(value: str) -> str:
     return value
 
 
+def validate_src_ip(value: str | None) -> str | None:
+    """送信元IP文字列をIPv4厳密形式で検証する（Noneは許可）。"""
+    if value is None or value == "":
+        return None
+    if not IPV4_PATTERN.match(value):
+        raise ValueError("送信元IPはIPv4形式（例: 192.168.1.10）で指定してください")
+    return value
+
+
 class TargetIn(BaseModel):
     """ターゲット作成/更新リクエスト。"""
 
@@ -34,11 +51,18 @@ class TargetIn(BaseModel):
     host: str
     group: str = Field(default="", max_length=50)
     interval: float = Field(default=DEFAULT_INTERVAL, ge=MIN_INTERVAL, le=MAX_INTERVAL)
+    src_ip: str | None = Field(default=None)
+    size: int | None = Field(default=None, ge=MIN_PACKET_SIZE, le=MAX_PACKET_SIZE)
 
     @field_validator("host")
     @classmethod
     def _validate_host(cls, v: str) -> str:
         return validate_host(v)
+
+    @field_validator("src_ip")
+    @classmethod
+    def _validate_src_ip(cls, v: str | None) -> str | None:
+        return validate_src_ip(v)
 
     @field_validator("name")
     @classmethod
@@ -57,6 +81,37 @@ class Target(BaseModel):
     host: str
     group: str = ""
     interval: float = DEFAULT_INTERVAL
+    src_ip: str | None = None
+    size: int | None = None
+
+
+class TestSessionIn(BaseModel):
+    """障害試験モード開始リクエスト。"""
+
+    target_ids: list[str] = Field(min_length=1)
+
+
+class SessionStopIn(BaseModel):
+    """障害試験モード停止リクエスト。"""
+
+    with_traceroute: bool = True
+
+
+class BulkIn(BaseModel):
+    """選択一括操作（開始/停止）リクエスト。"""
+
+    target_ids: list[str] = Field(min_length=1)
+
+
+class TracerouteIn(BaseModel):
+    """traceroute単体実行リクエスト。"""
+
+    host: str
+
+    @field_validator("host")
+    @classmethod
+    def _validate_host(cls, v: str) -> str:
+        return validate_host(v)
 
 
 class OneshotIn(BaseModel):
