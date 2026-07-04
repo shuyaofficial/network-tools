@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  index.template.html — アプリシェルの骨格リファレンス
+  各アプリはこれをコピーして static/index.html を作る。
+  ・base.css / base.js は assets/ にコピーした自分のものを読む
+  ・app.css は :root { --accent: #XXXXXX; } の定義から始めること
+  ============================================================ -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>アプリ名 — ネットワークツール</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="shell">
+
+    <header class="topbar">
+      <span class="app-mark" aria-hidden="true"></span>
+      <h1 class="app-name">アプリ名</h1>
+      <span class="app-sub">port 86xx</span>
+      <span class="spacer"></span>
+      <!-- primary ボタンは画面に1つだけ -->
+      <button class="btn btn-primary" id="btn-main-action">実行</button>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <!-- ナビ/一覧。不要なアプリでは <aside> ごと削除し main を全幅に -->
+      </aside>
+
+      <main class="main">
+        <!-- 作業領域。データ0件時は必ず .empty を表示する:
+        <div class="empty">
+          <div class="empty-icon">◌</div>
+          <p>まだ何もありません。最初の◯◯を追加してください。</p>
+          <button class="btn btn-primary">◯◯を追加</button>
+        </div>
+        -->
+      </main>
+    </div>
+
+  </div>
+
+  <div id="toast-root"></div>
+
+  <script src="/assets/base.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

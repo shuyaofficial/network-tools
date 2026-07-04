@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ターミナル — ネットワークツール</title>
+  <link rel="stylesheet" href="/assets/vendor/xterm.css">
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- ============ トップバー ============ -->
+    <header class="topbar">
+      <span class="app-mark" aria-hidden="true"></span>
+      <h1 class="app-name">ターミナル</h1>
+      <span class="badge session-count" id="session-count" data-n="0"
+            title="接続中のセッション数" aria-label="接続中のセッション数">0</span>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="btn-new-conn" type="button">新規接続</button>
+    </header>
+
+    <div class="layout">
+      <!-- ============ サイドバー ============ -->
+      <aside class="sidebar term-side" aria-label="接続先・スニペット・ログ">
+        <nav class="side-tabs" id="side-tabs" role="tablist" aria-label="サイドバー切替">
+          <button class="tab active" data-side="profiles" role="tab" type="button">接続先</button>
+          <button class="tab" data-side="snippets" role="tab" type="button">スニペット</button>
+          <button class="tab" data-side="logs" role="tab" type="button">ログ</button>
+        </nav>
+        <div class="side-body" id="side-body"></div>
+      </aside>
+
+      <!-- ============ メイン ============ -->
+      <main class="main term-main">
+        <!-- タブバー（セッション） -->
+        <div class="tabbar" id="tabbar" role="tablist" aria-label="セッションタブ">
+          <button class="tab-add" id="tab-add" type="button" title="新規接続" aria-label="新規接続">＋</button>
+        </div>
+
+        <!-- ターミナル領域 -->
+        <div class="term-stage" id="term-stage">
+          <!-- 検索バー（初期は非表示） -->
+          <div class="term-search hidden" id="term-search" role="search">
+            <input class="input mono" id="search-input" type="text" placeholder="検索…"
+                   aria-label="ターミナル内を検索" autocomplete="off">
+            <button class="icon-btn" id="search-prev" type="button" title="前へ" aria-label="前へ">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <button class="icon-btn" id="search-next" type="button" title="次へ" aria-label="次へ">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button class="icon-btn" id="search-close" type="button" title="閉じる" aria-label="検索を閉じる">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- 空状態（0 セッション） -->
+          <div class="stage-empty" id="stage-empty">
+            <div class="se-mark" aria-hidden="true">▮</div>
+            <div class="se-title">接続がありません</div>
+            <p class="se-sub muted">プロファイルから接続するか、新しい接続を開始してください。ローカルシェルはワンクリックで試せます。</p>
+            <div class="se-actions">
+              <button class="btn btn-primary" type="button"
+                      onclick="UI.openConnMenu(this)">新規接続</button>
+              <button class="btn" type="button"
+                      onclick="UI.connectAdhoc({type:'local',log_enabled:true})">ローカルシェルで試す</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ステータスバー -->
+        <footer class="statusbar hidden" id="statusbar" aria-label="セッション状態">
+          <span class="st-item"><span class="k">接続</span><span class="v" id="st-target">—</span></span>
+          <span class="st-item"><span class="k">ログ</span><span class="v faint" id="st-log">—</span></span>
+          <span class="st-item"><span class="k">サイズ</span><span class="v" id="st-size">—</span></span>
+          <span class="st-spacer"></span>
+          <span class="st-macro" id="st-macro">
+            <span class="mbar"><i id="st-macro-fill"></i></span>
+            <span class="mlabel" id="st-macro-label">マクロ</span>
+            <button class="btn btn-sm btn-danger" id="st-macro-cancel" type="button">中断</button>
+          </span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ スクリプト ============ -->
+  <script src="/assets/vendor/xterm.js"></script>
+  <script src="/assets/vendor/addon-fit.js"></script>
+  <script src="/assets/vendor/addon-search.js"></script>
+  <script src="/assets/vendor/addon-web-links.js"></script>
+  <script src="/assets/base.js"></script>
+  <script src="/assets/js/terminal.js"></script>
+  <script src="/assets/js/sessions.js"></script>
+  <script src="/assets/js/ui.js"></script>
+</body>
+</html>

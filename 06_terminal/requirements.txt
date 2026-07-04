@@ -1,0 +1,5 @@
+# App6 ターミナル — 依存パッケージ
+# install失敗時はpinを1つ下げて再試行すること
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pyserial>=3.5,<4

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コンフィグ管理 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#818CF8; /* ← アプリのアクセント色に置換 */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>コンフィグ管理</h1>
+    <span class="port">:8605</span>
+  </div>
+  <p class="hero-sub">機器の running-config をスナップショットとして版管理する。任意の2版を並べて差分を見比べ、全文検索で「あの設定どこだっけ」にも答えるミニ構成管理ツール。</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <div class="screen">
+    <div class="bar"><i aria-hidden="true"></i> コンフィグ管理 <span class="mono" style="color:var(--faint)">port 8605</span></div>
+    <div class="body">
+      <div class="side">
+        <span class="tagm">①</span><br>
+        ＋ デバイス追加<br><br>
+        ● core-sw01<br>&nbsp;&nbsp;192.0.2.1・3件<br>
+        ○ edge-rt01<br>&nbsp;&nbsp;192.0.2.2・1件
+      </div>
+      <div class="stage">
+        <span class="tagm">②</span> 取得 ／ ファイルから投入<br><br>
+        <span class="tagm">③</span> スナップショット一覧（日時・行数・差分）<br>
+        2026-07-04 10:12・482行・<span style="color:var(--ac)">warn</span> 6行<br>
+        2026-07-03 09:40・478行・初版<br><br>
+        2件選択で side-by-side / unified 差分を表示
+      </div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><span class="k">①</span> 左サイドバー: デバイス一覧（状態ドット・名前・host・スナップショット数バッジ）と「デバイス追加」。</li>
+    <li><span class="k">②</span> メイン上部: 選択中デバイスの操作 —「編集」「ファイルから投入」「取得」（<b>取得</b>が主動線）。</li>
+    <li><span class="k">③</span> スナップショット一覧と、2件選択時に現れる差分ツールバー（side-by-side / unified 切替）。上部タブで「デバイス」「検索」を切替。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+
+  <div class="flowbox">
+    <h3><span class="n">A</span> デバイスを登録して取得する</h3>
+    <ol class="steps">
+      <li>サイドバーの <b>＋ デバイス追加</b> をクリック。</li>
+      <li>名前・ホスト・ポート・<code>device_type</code>（既定 <code>cisco_ios</code>）・ユーザー名・パスワードを入力。enable が必要な機器は <b>enable secret</b> も入力し <b>保存</b>。</li>
+      <li>デバイスを選択し、右上の <b>取得</b> をクリック。<code>show running-config</code> を実行し、結果がスナップショットとして一覧に追加される。</li>
+      <li>パスワードは保存後は再表示されない。変更したいときのみデバイス編集で入力し直す。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">B</span> 変更前後の差分を見る</h3>
+    <ol class="steps">
+      <li>設定変更の前に一度 <b>取得</b>、変更後にもう一度 <b>取得</b>。</li>
+      <li>スナップショット一覧で2件のチェックボックスを選択（3件目を選ぶと最も古い選択が外れ、常に直近2件を保持）。</li>
+      <li>自動で差分パネルが開く。<b>side-by-side</b> と <b>unified</b> をタブで切替。各スナップショット行には直前版との差分行数バッジが付く。</li>
+      <li><b>選択解除</b>で比較をクリアできる。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">C</span> 既存configを取り込む（ファイルから投入）</h3>
+    <ol class="steps">
+      <li>手元にある running-config のテキストを、機器に接続せずスナップショットとして取り込みたい場合に使う正規機能。</li>
+      <li>デバイスを選択し <b>ファイルから投入</b> をクリック、コンフィグ本文を貼り付けて <b>投入</b>。</li>
+      <li>取得と同じ扱いのスナップショットとして一覧に追加され、差分・検索の対象になる。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">D</span> 全スナップショットを横断検索する</h3>
+    <ol class="steps">
+      <li>上部タブで <b>検索</b> を選択。</li>
+      <li>キーワード（例: <code>hostname</code>、特定のACL名）を入力し <b>検索</b>。</li>
+      <li>結果はデバイス名・取得日時・ヒット箇所の抜粋（ハイライト付き）で一覧表示。クリックするとそのデバイス・スナップショットの本文を開く。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  <table>
+    <thead><tr><th>機能</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>デバイス追加・編集</td><td>名前・ホスト・ポート・<code>device_type</code>・ユーザー名・パスワード・enable secret を登録。ホスト文字列はサーバ側で厳密に検証される。</td></tr>
+      <tr><td>取得</td><td>登録済み認証情報で機器に接続し <code>show running-config</code> を実行、結果を新しいスナップショットとして保存する。</td></tr>
+      <tr><td>ファイルから投入</td><td>接続せずにコンフィグ本文を貼り付けてスナップショットとして取り込む。</td></tr>
+      <tr><td>スナップショット一覧</td><td>取得日時・行数・直前版との差分行数（初版は「初版」表示）を表示。「表示」で全文、「削除」で該当版を削除。</td></tr>
+      <tr><td>差分表示</td><td>2件のスナップショットを選択すると side-by-side / unified の2形式で差分を表示。</td></tr>
+      <tr><td>全文検索</td><td>登録済み全デバイスの全スナップショットを横断検索。ヒット箇所は抜粋・ハイライト表示。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+
+  <details>
+    <summary>取得がタイムアウトする</summary>
+    <div class="a">機器への到達性・SSHサービスの有効化・ユーザー名/パスワードを確認する。containerlab (clab) のラボ機器を対象にする場合は、Docker が起動していることが前提。</div>
+  </details>
+
+  <details>
+    <summary>非特権（<code>&gt;</code>）のままで取得に失敗する</summary>
+    <div class="a">デバイス編集で <b>enable secret</b> を設定すると、接続時に自動で enable 昇格してから <code>show running-config</code> を実行する。</div>
+  </details>
+
+  <details>
+    <summary>差分行数バッジの意味は？</summary>
+    <div class="a">直前のスナップショットとの間で増減した行数の合計。初版には「初版」と表示され、バッジは付かない。</div>
+  </details>
+
+  <details>
+    <summary>スナップショットを削除したい</summary>
+    <div class="a">一覧の各行にある「削除」から個別に削除できる。削除後は差分選択からも自動的に外れる。</div>
+  </details>
+
+  <details>
+    <summary>検索のコツは？</summary>
+    <div class="a">全文検索は FTS5（利用可能な環境）による単語ベースの検索。ホスト名やACL名など具体的な文字列で検索すると精度が上がる。FTS5が使えない環境では自動的にLIKE検索へフォールバックする。</div>
+  </details>
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  <table>
+    <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>data/app.db</code></td><td>デバイス情報・スナップショット本文・全文検索インデックス（SQLite / FTS5）。</td></tr>
+      <tr><td><code>data/credentials.json</code></td><td>デバイスごとのパスワード・enable secret。ファイル権限 0600。保存後は画面に再表示されない。</td></tr>
+    </tbody>
+  </table>
+  <div class="note">接続は netmiko を優先し、利用できない環境では paramiko による生シェル操作へ自動フォールバックする。フォールバック時も <code>terminal length 0</code> / <code>width 0</code>・enable昇格・ホスト名形状のプロンプト検出に対応済み。</div>
+</section>
+
+<footer>
+  05_config 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>

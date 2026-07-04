@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ping実行・確認 — ネットワークツール</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="shell">
+
+    <header class="topbar">
+      <span class="app-mark" aria-hidden="true"></span>
+      <h1 class="app-name">Ping実行・確認</h1>
+      <span class="app-sub">port 8602</span>
+      <span class="badge accent" id="running-badge">実行中 0</span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="btn-add-target">＋ ターゲット追加</button>
+      <button class="btn btn-ghost" id="btn-stop-all">全て停止</button>
+      <button class="btn btn-primary" id="btn-start-all">全て開始</button>
+    </header>
+
+    <div class="layout">
+      <main class="main">
+        <div id="empty-state" class="empty hidden">
+          <div class="empty-icon">◌</div>
+          <p>まだターゲットがありません。監視したいホストを追加してください。</p>
+          <button class="btn btn-primary" id="btn-add-target-empty">ターゲットを追加</button>
+        </div>
+
+        <div id="target-grid" class="target-grid"></div>
+      </main>
+    </div>
+
+  </div>
+
+  <div id="toast-root"></div>
+
+  <template id="tpl-target-card">
+    <div class="card target-card">
+      <div class="tc-head">
+        <span class="dot idle" data-el="dot"></span>
+        <span class="tc-name" data-el="name"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-sm btn-ghost" data-act="menu-delete" title="削除">✕</button>
+      </div>
+      <div class="tc-host mono" data-el="host"></div>
+      <div class="tc-rtt">
+        <span class="num" data-el="rtt">--<small>ms</small></span>
+        <span class="tc-loss muted" data-el="loss">loss --%</span>
+      </div>
+      <canvas class="tc-spark" data-el="canvas" width="260" height="52"></canvas>
+      <div class="tc-actions">
+        <button class="btn btn-sm" data-act="toggle">開始</button>
+        <button class="btn btn-sm btn-ghost" data-act="csv">CSV</button>
+        <button class="btn btn-sm btn-danger" data-act="delete">削除</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="/assets/base.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

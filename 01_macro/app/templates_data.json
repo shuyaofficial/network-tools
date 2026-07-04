@@ -1,0 +1,174 @@
+[
+  {
+    "id": "vlan-create",
+    "name": "VLAN作成",
+    "category": "L2",
+    "description": "VLAN IDと名前の組を複数行で指定し、一括でVLANを作成する。",
+    "vars": [
+      {
+        "name": "vlans",
+        "label": "VLAN一覧（1行に「VLAN ID 名前」）",
+        "type": "list",
+        "required": true,
+        "placeholder": "10 USERS\n20 SERVERS\n30 VOICE",
+        "item": {
+          "tokens": [
+            { "name": "VLAN ID", "type": "vlan", "required": true },
+            { "name": "名前", "type": "rest", "required": false }
+          ]
+        }
+      }
+    ],
+    "body": "conf t\n{% for line in vlans %}{% set parts = line.split() %}vlan {{ parts[0] }}\n name {{ parts[1:] | join(' ') if parts | length > 1 else 'VLAN' ~ parts[0] }}\n{% endfor %}end"
+  },
+  {
+    "id": "interface-config",
+    "name": "インターフェース設定",
+    "category": "L2/L3",
+    "description": "物理/論理インターフェースに説明・スイッチポートモード・VLAN・IPアドレスを設定する。",
+    "vars": [
+      {
+        "name": "interface",
+        "label": "インターフェース名",
+        "type": "str",
+        "required": true,
+        "placeholder": "GigabitEthernet0/1"
+      },
+      {
+        "name": "description",
+        "label": "説明",
+        "type": "str",
+        "required": false,
+        "placeholder": "Link to Access Switch"
+      },
+      {
+        "name": "mode",
+        "label": "モード",
+        "type": "choice",
+        "required": true,
+        "choices": ["access", "trunk"],
+        "default": "access"
+      },
+      {
+        "name": "vlan",
+        "label": "VLAN ID",
+        "type": "vlan",
+        "required": true,
+        "placeholder": "10"
+      },
+      {
+        "name": "ip_address",
+        "label": "IPアドレス（任意・SVI/L3ポート用）",
+        "type": "ip",
+        "required": false,
+        "placeholder": "192.168.10.1"
+      },
+      {
+        "name": "subnet_mask",
+        "label": "サブネットマスク（任意）",
+        "type": "ip",
+        "required": false,
+        "placeholder": "255.255.255.0"
+      }
+    ],
+    "body": "conf t\ninterface {{ interface }}\n{% if description %} description {{ description }}\n{% endif %}{% if mode == 'access' %} switchport mode access\n switchport access vlan {{ vlan }}\n{% else %} switchport mode trunk\n switchport trunk allowed vlan {{ vlan }}\n{% endif %}{% if ip_address and subnet_mask %} ip address {{ ip_address }} {{ subnet_mask }}\n{% endif %} no shutdown\nend"
+  },
+  {
+    "id": "ospf-basic",
+    "name": "OSPF基本設定",
+    "category": "ルーティング",
+    "description": "OSPFプロセスを作成し、router-idとネットワークステートメントを一括投入する。",
+    "vars": [
+      {
+        "name": "process_id",
+        "label": "プロセスID",
+        "type": "int",
+        "required": true,
+        "min": 1,
+        "max": 65535,
+        "placeholder": "1"
+      },
+      {
+        "name": "router_id",
+        "label": "router-id",
+        "type": "ip",
+        "required": true,
+        "placeholder": "1.1.1.1"
+      },
+      {
+        "name": "networks",
+        "label": "ネットワーク一覧（1行に「ネットワーク ワイルドカードマスク エリア」）",
+        "type": "list",
+        "required": true,
+        "placeholder": "10.0.0.0 0.0.0.255 0\n192.168.10.0 0.0.0.255 0",
+        "item": {
+          "tokens": [
+            { "name": "ネットワーク", "type": "ip", "required": true },
+            { "name": "ワイルドカードマスク", "type": "wildcard", "required": true },
+            { "name": "エリア", "type": "int", "required": true }
+          ]
+        }
+      }
+    ],
+    "body": "conf t\nrouter ospf {{ process_id }}\n router-id {{ router_id }}\n{% for line in networks %} network {{ line }}\n{% endfor %}end"
+  },
+  {
+    "id": "bgp-basic",
+    "name": "BGP基本設定",
+    "category": "ルーティング",
+    "description": "自AS番号・router-idを設定し、ネイバー一覧を一括で登録する。",
+    "vars": [
+      {
+        "name": "as_number",
+        "label": "自AS番号",
+        "type": "asn",
+        "required": true,
+        "placeholder": "65001"
+      },
+      {
+        "name": "router_id",
+        "label": "router-id",
+        "type": "ip",
+        "required": true,
+        "placeholder": "1.1.1.1"
+      },
+      {
+        "name": "neighbors",
+        "label": "ネイバー一覧（1行に「IP AS番号」）",
+        "type": "list",
+        "required": true,
+        "placeholder": "10.0.0.2 65002\n10.0.1.2 65003",
+        "item": {
+          "tokens": [
+            { "name": "ネイバーIP", "type": "ip", "required": true },
+            { "name": "AS番号", "type": "asn", "required": true }
+          ]
+        }
+      }
+    ],
+    "body": "conf t\nrouter bgp {{ as_number }}\n bgp router-id {{ router_id }}\n{% for line in neighbors %}{% set parts = line.split() %} neighbor {{ parts[0] }} remote-as {{ parts[1] }}\n{% endfor %}end"
+  },
+  {
+    "id": "acl-extended",
+    "name": "拡張ACL",
+    "category": "セキュリティ",
+    "description": "名前付き拡張ACLを作成し、エントリ行をそのまま投入する。",
+    "vars": [
+      {
+        "name": "acl_name",
+        "label": "ACL名",
+        "type": "str",
+        "required": true,
+        "placeholder": "BLOCK-EXTERNAL"
+      },
+      {
+        "name": "entries",
+        "label": "エントリ一覧（1行に1エントリ、そのまま投入される）",
+        "type": "list",
+        "required": true,
+        "placeholder": "permit tcp any host 10.0.0.1 eq 80\npermit tcp any host 10.0.0.1 eq 443\ndeny ip any any"
+      }
+    ],
+    "body": "conf t\nip access-list extended {{ acl_name }}\n{% for line in entries %} {{ line }}\n{% endfor %}end"
+  }
+]

@@ -1,0 +1,128 @@
+:root { --accent: #FB923C; } /* orange — 防御・警戒 */
+
+/* ============================================================
+   App4 FWポリシー管理 固有スタイル
+   base.css のクラスを最大限流用し、独自要素は最小限に留める。
+   ============================================================ */
+
+/* --- topbar の分析バッジ --- */
+.analysis-badge {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.analysis-badge[hidden] { display: none; }
+
+/* --- main レイアウト（サイドバー無し・全幅） --- */
+.main { display: flex; flex-direction: column; gap: var(--gap); }
+
+/* --- パケットマッチ検索バー --- */
+.match-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px var(--pad);
+}
+.match-bar .field { min-width: 0; }
+.match-bar .field.f-ip { flex: 1 1 160px; }
+.match-bar .field.f-proto { flex: 0 0 110px; }
+.match-bar .field.f-port { flex: 0 0 110px; }
+.match-bar .match-actions { display: flex; gap: 8px; }
+
+.match-result {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: match-in var(--dur-fast) var(--ease);
+}
+.match-result.permit { border-left: 3px solid var(--ok); }
+.match-result.deny { border-left: 3px solid var(--err); }
+.match-result.implicit { border-left: 3px solid var(--warn); }
+.match-result .mono { color: var(--text); }
+@keyframes match-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* --- ルール表の細部 --- */
+.rules-card { padding: 0; overflow: hidden; }
+.rules-card .rules-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px var(--pad); border-bottom: 1px solid var(--line);
+}
+.rules-card .rules-head .title { font-size: var(--t-sm); color: var(--muted); letter-spacing: .04em; }
+.rules-scroll { overflow-x: auto; }
+
+.tbl td.col-seq { color: var(--faint); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tbl td.col-ops { white-space: nowrap; }
+.tbl td.col-ops .btn-sm { padding: 3px 7px; }
+.tbl tr.disabled td:not(.col-en):not(.col-ops) { opacity: .42; }
+.tbl tr.match-hit { background: color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+
+.svc-cell { display: inline-flex; gap: 6px; align-items: center; }
+
+/* --- 分析パネル（右からスライドイン） --- */
+.analysis-panel {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(460px, 92vw);
+  background: var(--bg-1);
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 40px rgba(0,0,0,.45);
+  z-index: 800;
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--dur) var(--ease);
+}
+.analysis-panel.open { transform: none; }
+.analysis-panel .panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px var(--pad); border-bottom: 1px solid var(--line);
+}
+.analysis-panel .panel-head .p-title { font-size: var(--t-lg); font-weight: 600; }
+.analysis-panel .panel-body { overflow-y: auto; padding: var(--pad); display: flex; flex-direction: column; gap: 10px; }
+
+.finding {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.finding:hover { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.05); }
+.finding .finding-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.finding .finding-type { font-size: var(--t-sm); font-weight: 600; }
+.finding .finding-detail { color: var(--muted); font-size: var(--t-base); line-height: 1.5; }
+
+/* --- モーダル内フォーム --- */
+.rule-form { display: flex; flex-direction: column; gap: 12px; }
+.rule-form .form-row { display: flex; gap: 10px; }
+.rule-form .form-row .field { flex: 1; min-width: 0; }
+.rule-form .field .error-msg { min-height: 0; }
+
+/* --- コード プレビュー モーダル --- */
+.preview-modal { width: min(760px, calc(100vw - 40px)); }
+.preview-modal pre.code { max-height: 52vh; }
+.preview-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+
+/* --- エクスポート ドロップダウン --- */
+.dropdown { position: relative; display: inline-block; }
+.dropdown-menu {
+  position: absolute; right: 0; top: calc(100% + 6px);
+  background: var(--bg-1); border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 34px rgba(0,0,0,.5);
+  min-width: 190px; z-index: 700;
+  padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  animation: fade-in var(--dur-fast) var(--ease);
+}
+.dropdown-menu[hidden] { display: none; }
+.dropdown-menu button {
+  text-align: left; background: transparent; border: none; color: var(--text);
+  padding: 7px 10px; border-radius: var(--radius-sm); cursor: pointer;
+  font-size: var(--t-base);
+}
+.dropdown-menu button:hover { background: var(--card); }
+.dropdown-menu .menu-label { font-size: var(--t-sm); color: var(--faint); padding: 4px 10px 2px; }

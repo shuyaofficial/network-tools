@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  説明書.html — マクロ作成（01_macro） 取扱説明書
+  manual.template.html から生成。CSSは変更していない。
+  ============================================================ -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マクロ作成 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#8B5CF6; /* マクロ作成: violet */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>マクロ作成</h1>
+    <span class="port">:8601</span>
+  </div>
+  <p class="hero-sub">Cisco IOSへ投入するコマンド列を、テンプレートと変数フォームから機械的に生成する。VLAN・インターフェース・OSPF・BGP・ACLの5テンプレートを収録し、コピー／.txt／TeraTerm用.ttlのいずれでも取り出せる。</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <div class="screen">
+    <div class="bar"><i aria-hidden="true"></i> マクロ作成 ・ port 8601 ・ <span class="mono" style="color:var(--muted);font-size:.9em">状態バッジ</span></div>
+    <div class="body">
+      <div class="side">
+        <span class="tagm">①</span><br>
+        L2<br>
+        <b style="color:var(--text)">VLAN作成</b><br><br>
+        L2/L3<br>
+        <b style="color:var(--text)">インターフェース設定</b><br><br>
+        ルーティング<br>
+        <b style="color:var(--text)">OSPF基本設定</b><br>
+        <b style="color:var(--text)">BGP基本設定</b><br><br>
+        セキュリティ<br>
+        <b style="color:var(--text)">拡張ACL</b>
+      </div>
+      <div class="stage">
+        <span class="tagm">②</span> 変数入力フォーム（左）／<span class="tagm">③</span> ライブプレビュー（右）が並ぶ。<br><br>
+        下部に <b style="color:var(--text)">コピー</b> ／ <b style="color:var(--text)">.txtダウンロード</b> ／ <b style="color:var(--text)">.ttlダウンロード</b> のボタン。
+      </div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><span class="k">①</span> サイドバー: カテゴリ別（L2 / L2/L3 / ルーティング / セキュリティ）にテンプレートが並ぶ。選択中のテンプレは強調表示される。</li>
+    <li><span class="k">②</span> 変数入力フォーム: テンプレートごとに定義された変数（IP・VLAN ID・リストなど）を入力する欄。入力するたびに自動でプレビューへ反映される。</li>
+    <li><span class="k">③</span> プレビュー: 生成されたIOSコマンド列をそのまま表示。エラーがあれば「入力を修正してください」に切り替わる。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+
+  <div class="flowbox">
+    <h3><span class="n">A</span> VLANを一括作成する</h3>
+    <ol class="steps">
+      <li>サイドバーの <b>L2</b> カテゴリから <b>VLAN作成</b> を選択する。</li>
+      <li>「VLAN一覧」欄に、1行1件で「VLAN ID 名前」の形式で入力する（例: <code class="mono">20 SERVER FARM</code>。名前は複数語でも可）。</li>
+      <li>入力するたびに右側のプレビューが自動更新される。全行が有効になるとコマンド列が表示される。</li>
+      <li>内容を確認したら <b>コピー</b> でクリップボードへ、または <b>.txtダウンロード</b> でファイル保存する。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">B</span> BGPネイバーを一括登録する</h3>
+    <ol class="steps">
+      <li><b>ルーティング</b> カテゴリから <b>BGP基本設定</b> を選択する。</li>
+      <li>「自AS番号」「router-id」を入力する。</li>
+      <li>「ネイバー一覧」欄に、1行1件で「IP AS番号」の形式で入力する（例: <code class="mono">10.0.0.2 65002</code>）。</li>
+      <li>プレビューで <code class="mono">router bgp</code> 〜 <code class="mono">neighbor ... remote-as ...</code> の並びを確認し、<b>コピー</b> または <b>.txtダウンロード</b> で取り出す。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">C</span> TeraTermマクロとして書き出す</h3>
+    <ol class="steps">
+      <li>任意のテンプレートで有効なプレビューを生成する。</li>
+      <li><b>.ttlダウンロード</b> を押す。生成コマンドの各行が <code class="mono">sendln '行'</code> ＋ <code class="mono">wait '#' '&gt;'</code> の組に変換された .ttl ファイルが落ちる。</li>
+      <li>TeraTerm側で <b>コントロール → マクロ実行</b> から取得した .ttl を選び、実行する。</li>
+    </ol>
+  </div>
+
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  <table>
+    <thead><tr><th>機能</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>テンプレート一覧</td><td>左サイドバーにカテゴリ別（L2 / L2/L3 / ルーティング / セキュリティ）で表示。現在5テンプレート収録。</td></tr>
+      <tr><td>変数フォーム自動生成</td><td>テンプレートが持つ変数スキーマ（type: ip / cidr / int / vlan / asn / str / choice / list）に応じて、入力欄の種類と検証を自動で切り替える。</td></tr>
+      <tr><td>リスト入力の行単位検証</td><td>list型の変数は行ごとにトークン数・型（VLAN・ASN・IP・ワイルドカードマスクなど）を検証し、不正な行番号と項目名をエラーとして表示する。</td></tr>
+      <tr><td>ライブプレビュー</td><td>入力のたびに自動でサーバへ送信し、生成結果を右側にリアルタイム表示する（300msデバウンス）。</td></tr>
+      <tr><td>コピー</td><td>生成済みコマンド列をクリップボードへコピーする。</td></tr>
+      <tr><td>.txtダウンロード</td><td>生成済みコマンド列をプレーンテキストとして保存する。</td></tr>
+      <tr><td>.ttlダウンロード</td><td>生成済みコマンド列をTeraTermマクロ形式（sendln + wait）に変換して保存する。</td></tr>
+      <tr><td>VLAN作成</td><td>「VLAN ID 名前」の行から <code class="mono">vlan</code> / <code class="mono">name</code> を一括生成。</td></tr>
+      <tr><td>インターフェース設定</td><td>説明・switchportモード（access/trunk）・VLAN・IPアドレスを1インターフェースに設定。</td></tr>
+      <tr><td>OSPF基本設定</td><td>プロセスID・router-idと、「ネットワーク ワイルドカードマスク エリア」の行から <code class="mono">network</code> 文を一括生成。</td></tr>
+      <tr><td>BGP基本設定</td><td>自AS番号・router-idと、「IP AS番号」の行から <code class="mono">neighbor ... remote-as ...</code> を一括生成。</td></tr>
+      <tr><td>拡張ACL</td><td>ACL名を指定し、エントリ一覧の各行をそのまま <code class="mono">ip access-list extended</code> 配下へ投入する。</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    既知の制限: <b style="color:var(--text)">トランクの許可VLAN（switchport trunk allowed vlan）は単一VLANのみ</b>指定できる（複数VLANのカンマ区切りには非対応）。また<b style="color:var(--text)">拡張ACLのエントリ行は構文チェックをせずそのまま投入</b>される。投入前に内容を目視確認すること。
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+
+  <details>
+    <summary>VLAN 5000 と入力するとエラーになる</summary>
+    <div class="a">VLAN IDは1〜4094の範囲でのみ有効（IEEE 802.1Qの制約）。範囲外の値を入力するとその行番号と項目名がエラー表示される。</div>
+  </details>
+
+  <details>
+    <summary>OSPFのネットワーク行で「エリアが必要です」と言われる</summary>
+    <div class="a">OSPF基本設定の「ネットワーク一覧」は1行につき「ネットワーク ワイルドカードマスク エリア」の3トークンが必須。2トークンまでしか入力していないとこのエラーになる。またワイルドカードマスクはサブネットマスクの逆（例: /24なら <code class="mono">0.0.0.255</code>）である点に注意。</div>
+  </details>
+
+  <details>
+    <summary>.ttlをTeraTermで実行すると途中で止まる</summary>
+    <div class="a">生成される.ttlは各行の後に <code class="mono">wait '#' '&gt;'</code> を挟み、特権モード(#)・非特権モード(&gt;)どちらのプロンプトでも先へ進めるようにしている。ただしプロンプト文字列が独自設定の機器（ホスト名変更後のカスタムプロンプトなど）では待機がマッチせず止まることがある。その場合は.ttl側の <code class="mono">wait</code> 行を実機のプロンプトに合わせて手動調整する。</div>
+  </details>
+
+  <details>
+    <summary>テンプレートを増やしたい</summary>
+    <div class="a"><code class="mono">app/templates_data.json</code> に既存テンプレートと同じ形式（id / name / category / description / vars / body）で1件追記し、アプリを再起動する。<code class="mono">body</code> はJinja2のサンドボックス環境でレンダリングされる。</div>
+  </details>
+
+  <details>
+    <summary>入力したのにプレビューが更新されない</summary>
+    <div class="a">入力から反映まで300ms程度のデバウンスがある。それでも変わらない場合は必須項目が未入力／不正な値になっている可能性が高く、各入力欄の下に赤字のエラーが出ていないか確認する。</div>
+  </details>
+
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  <table>
+    <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code class="mono">app/templates_data.json</code></td><td>5つのテンプレート定義（変数スキーマ＋本文）。アプリに同梱、ユーザー入力による保存データはない。</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok">
+    このアプリはユーザーが入力した変数値・生成結果をサーバ側に保存しない。フォームの内容はページを閉じると失われる。127.0.0.1固定でLANには公開されない。
+  </div>
+</section>
+
+<footer>
+  01_macro 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>

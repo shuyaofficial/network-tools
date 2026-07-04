@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  manual.template.html — 各アプリ「説明書.html」の共通骨格
+  使い方: このファイルをコピーし、(1) --ac をアプリのアクセント色に
+  (2) [[...]] プレースホルダを実内容に置換する。CSSは変更しない。
+  単一HTML・外部依存ゼロ。DESIGN.md のトークン準拠。
+  ============================================================ -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[[アプリ名]] 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#22D3EE; /* ← アプリのアクセント色に置換 */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>[[アプリ名]]</h1>
+    <span class="port">:86XX</span>
+  </div>
+  <p class="hero-sub">[[このアプリが何を解決するかを2文で。誇張なし。]]</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <!-- .screen で簡易ワイヤー + .legend で各部説明 -->
+  [[画面ワイヤー＋凡例]]
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+  <!-- .flowbox × 2〜4（h3 に .n バッジで A/B/C…、ol.steps で手順） -->
+  [[ワークフロー]]
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  [[機能表 table]]
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+  [[details/summary × 3〜6]]
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  [[保存場所表 + note（127.0.0.1固定・認証情報0600等、該当するもののみ）]]
+</section>
+
+<footer>
+  [[NN_name]] 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>

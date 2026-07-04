@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ターミナル 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#22D3EE; /* ← アプリのアクセント色に置換 */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>ターミナル</h1>
+    <span class="port">:8606</span>
+  </div>
+  <p class="hero-sub">Mac用のTeraTerm代替。タブ式でSSH・Telnet・シリアル・ローカルシェルに接続し、自動セッションログとプロンプト待ちマクロまでブラウザ1つで完結させる、このスイートの旗艦アプリ。</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <div class="screen">
+    <div class="bar"><i aria-hidden="true"></i> ターミナル <span class="mono" style="color:var(--faint)">2 セッション</span> <span style="flex:1"></span> <span class="tagm">①</span> 新規接続</div>
+    <div class="body">
+      <div class="side">
+        <span class="tagm">②</span><br>
+        接続先 ／ スニペット ／ ログ<br><br>
+        core-sw01<br>&nbsp;&nbsp;admin@192.0.2.1<br>
+        edge-rt01<br>&nbsp;&nbsp;198.51.100.1:23
+      </div>
+      <div class="stage">
+        <span class="tagm">③</span> [core-sw01 ×] [edge-rt01 ×] [＋]<br><br>
+        core-sw01#<br>
+        interface GigabitEthernet0/1<br>
+        &nbsp;description UPLINK-to-edge<br>
+        core-sw01#<br><br>
+        <span class="tagm">④</span> 接続: SSH・192.0.2.1 ／ ログ: core-sw01_20260704-101200.log ／ 80×24
+      </div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><span class="k">①</span> トップバー: 接続中セッション数バッジと <b>新規接続</b>（SSH／Telnet／シリアル／ローカルシェルを選ぶポップオーバー）。</li>
+    <li><span class="k">②</span> 左サイドバー: 「接続先（プロファイル）」「スニペット」「ログ」の3タブ。</li>
+    <li><span class="k">③</span> メイン: セッションタブバー（状態ドット・名前・×で閉じる・＋で新規）と xterm.js による端末画面。<kbd>Cmd+F</kbd> で検索バー。</li>
+    <li><span class="k">④</span> 下部ステータスバー: 接続先・ログファイル名・端末サイズ（cols×rows）、マクロ実行中は進行状況バーと「中断」ボタン。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+
+  <div class="flowbox">
+    <h3><span class="n">A</span> SSH接続する</h3>
+    <ol class="steps">
+      <li><b>新規接続</b> をクリックし <b>SSH 接続</b> を選択。ホスト・ポート（既定22）・ユーザー名（任意）を入力して <b>接続</b>。</li>
+      <li>パスワードはアプリの画面には入力しない。<b>ターミナル内で対話的に入力</b>する（アプリ側には一切保存されない）。鍵認証を使っている場合は <code>~/.ssh</code> の設定がそのまま効く。</li>
+      <li>よく使う接続先は、接続時に <b>「プロファイルとして保存」</b>にチェックすると、次回からサイドバー「接続先」の一覧をクリックするだけで1クリック接続できる。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">B</span> シリアルコンソールに入る</h3>
+    <ol class="steps">
+      <li><b>新規接続</b> → <b>シリアル接続</b>。USB-シリアル変換器を挿すと <code>/dev/cu.*</code> の一覧が自動で候補に出る。</li>
+      <li>デバイスとボーレート（9600 〜 115200 から選択）を指定して <b>接続</b>。</li>
+      <li>pyserial が利用できない環境ではシリアル接続自体が無効の旨がフォームに表示される。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">C</span> スニペット（マクロ）を流す</h3>
+    <ol class="steps">
+      <li>サイドバー「スニペット」→ <b>＋ 追加</b>。名前と、1行1コマンドでコマンド列を入力。</li>
+      <li>送信モードを選択。<b>delay</b>: 各行の送信後に固定ミリ秒待つ。<b>prompt</b>: プロンプト正規表現（既定 <code>[\r\n][^\r\n]*[&gt;#]\s*$</code>）にマッチするまで待ってから次の行を送る。両モードともタイムアウトを設定できる。</li>
+      <li>接続中のセッションタブをアクティブにした状態で、スニペット一覧の項目をクリックすると送信される。</li>
+      <li>実行中はステータスバーに進行状況（何行目/全何行）が表示され、<b>中断</b>でいつでも止められる。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">D</span> セッションログを回収する</h3>
+    <ol class="steps">
+      <li>接続時に「セッションログを記録」がON（既定でON）だと、<code>data/logs/&lt;名前&gt;_&lt;日時&gt;.log</code> に生の受信内容が自動保存される。「入力もログに含める」を有効にすると送信したキー入力も記録される。</li>
+      <li>サイドバー「ログ」タブに一覧表示（サイズ・更新日時）。クリックで内容を閲覧、または「ダウンロード」「削除」を実行できる。</li>
+      <li>セッションが切断・終了してもログファイルはそのまま残る。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  <table>
+    <thead><tr><th>機能</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>新規接続</td><td>ローカルシェル・SSH・Telnet・シリアルの4種類から選んで接続するポップオーバーメニュー。</td></tr>
+      <tr><td>接続先（プロファイル）</td><td>よく使う接続設定を保存し、サイドバーから1クリックで再接続。パスワードは保存されない。</td></tr>
+      <tr><td>セッションタブ</td><td>最大20セッションを同時に開いてタブで切替。状態はドットの色（接続中・確立・エラー・切断）で表示。</td></tr>
+      <tr><td>複数行ペースト確認</td><td>クリップボードから2行以上を貼り付けようとすると内容プレビュー付きの確認ダイアログを挟む（誤爆防止）。</td></tr>
+      <tr><td>ターミナル内検索</td><td><kbd>Cmd/Ctrl+F</kbd>で検索バーを開き、xterm.js の検索アドオンで前後方向に検索。</td></tr>
+      <tr><td>スニペット（マクロ）</td><td>複数コマンドを delay/prompt いずれかのモードで自動送信。実行中は進行バーと中断ボタンをステータスバーに表示。</td></tr>
+      <tr><td>セッションログ</td><td>受信内容（任意で送信内容も）を自動でログファイルに保存。サイドバー「ログ」から閲覧・ダウンロード・削除。</td></tr>
+      <tr><td>再接続オーバーレイ</td><td>セッションが切断・エラー終了するとタブ内にオーバーレイが表示され、「再接続」または「タブを閉じる」を選べる。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+
+  <details>
+    <summary>SSHのパスワードはどこに保存される？</summary>
+    <div class="a">保存されない。プロファイルにもアプリのデータにも含まれず、接続のたびにターミナル内で対話的に入力する仕様。鍵認証を使っている場合は <code>~/.ssh</code> の既存設定がそのまま利用される。</div>
+  </details>
+
+  <details>
+    <summary>promptモードのマクロが途中で進まない</summary>
+    <div class="a">スニペットのプロンプト正規表現が接続先機器の実際のプロンプト形状と合っているか確認する。マッチしないまま設定したタイムアウト秒数が経過すると中断される。色付きプロンプトはANSIエスケープを除去した上で照合するため、既定の正規表現で大抵の機器には対応できる。</div>
+  </details>
+
+  <details>
+    <summary>シリアルポートが一覧に出てこない</summary>
+    <div class="a">USB-シリアル変換器のドライバと接続状態を確認する。<code>/dev/cu.*</code> にデバイスファイルが現れているものだけが候補になり、Bluetooth関連のポートなど一部は対象外になる場合がある。</div>
+  </details>
+
+  <details>
+    <summary>Telnetで表示が乱れることがある</summary>
+    <div class="a">macOSには標準でtelnetコマンドが無いため、このアプリはtelnetクライアントを自前実装している。最小限のオプション交渉のみに対応した簡易実装のため、一部の凝ったネゴシエーションには対応しない。ネットワーク機器を相手にする分には概ね問題ない。</div>
+  </details>
+
+  <details>
+    <summary>ログに制御文字のようなものが混ざっている</summary>
+    <div class="a">セッションログは受信した生データをそのまま保存する仕様（TeraTermのログと同様）。ANSIエスケープシーケンスなどが含まれることがあるので、サイドバーの「ログ」画面で閲覧するか、ダウンロード後に対応エディタで開くとよい。</div>
+  </details>
+
+  <details>
+    <summary>同時に何セッションまで開ける？</summary>
+    <div class="a">最大20セッション。上限に達すると新規接続時にエラーメッセージが表示される。使わなくなったタブは閉じておくとよい。</div>
+  </details>
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  <table>
+    <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>data/profiles.json</code></td><td>保存した接続先（名前・ホスト・ポート・種別など）。<b>パスワードは含まれない</b>。</td></tr>
+      <tr><td><code>data/snippets.json</code></td><td>登録したスニペット（コマンド列・送信モード・プロンプト正規表現・タイムアウト）。</td></tr>
+      <tr><td><code>data/logs/</code></td><td>セッションごとの自動ログ（<code>&lt;名前&gt;_&lt;日時&gt;.log</code>）。ファイル権限 0600。</td></tr>
+    </tbody>
+  </table>
+  <div class="note">複数行ペーストは常に確認ダイアログを挟む（TeraTerm同様の誤爆防止）。telnetは自前実装のため一部の高度なネゴシエーションは非対応。セッション終了・エラー時はタブ内オーバーレイから再接続できる。</div>
+</section>
+
+<footer>
+  06_terminal 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>

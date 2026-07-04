@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>事後ログ取得・管理 — ネットワークツール</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="shell">
+
+    <header class="topbar">
+      <span class="app-mark" aria-hidden="true"></span>
+      <h1 class="app-name">事後ログ取得・管理</h1>
+      <span class="app-sub">port 8603</span>
+      <span class="spacer"></span>
+      <nav class="tabs" id="main-tabs" aria-label="画面切替">
+        <button class="tab active" data-tab="collect" type="button">実行</button>
+        <button class="tab" data-tab="logs" type="button">ログ閲覧</button>
+        <button class="tab" data-tab="diff" type="button">差分</button>
+      </nav>
+    </header>
+
+    <div class="layout">
+
+      <!-- ===== 実行タブ ===== -->
+      <section class="tab-panel" id="panel-collect" data-panel="collect">
+        <aside class="sidebar">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="card-title" style="margin:0">デバイス</span>
+            <button class="btn btn-sm" id="btn-device-add" type="button">追加</button>
+          </div>
+          <div id="device-list" class="col"></div>
+        </aside>
+
+        <main class="main">
+          <div class="card">
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: var(--gap)">
+              <div class="field">
+                <label for="input-case">案件名</label>
+                <input class="input" id="input-case" placeholder="例: 本社L3更改">
+              </div>
+              <div class="field">
+                <label for="input-work">作業名</label>
+                <input class="input" id="input-work" placeholder="例: VLAN追加">
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:12px; align-items:flex-end; gap: var(--gap)">
+              <div class="field">
+                <label>フェーズ</label>
+                <div class="tabs" id="phase-tabs">
+                  <button class="tab active" data-phase="before" type="button">作業前</button>
+                  <button class="tab" data-phase="after" type="button">作業後</button>
+                </div>
+              </div>
+              <div class="field grow">
+                <label for="select-cmdset">コマンドセット</label>
+                <select class="select" id="select-cmdset"></select>
+              </div>
+              <button class="btn btn-primary" id="btn-collect" type="button">実行</button>
+            </div>
+          </div>
+
+          <div class="card" id="run-progress-card" style="margin-top:var(--gap); display:none">
+            <div class="card-title">実行状況</div>
+            <div id="run-progress-list" class="col"></div>
+          </div>
+
+          <div class="card" style="margin-top:var(--gap)">
+            <div class="card-title">実行履歴</div>
+            <table class="tbl" id="runs-table">
+              <thead>
+                <tr><th>ID</th><th>案件</th><th>作業</th><th>フェーズ</th><th>開始</th><th>状態</th></tr>
+              </thead>
+              <tbody id="runs-tbody"></tbody>
+            </table>
+            <div class="empty hidden" id="runs-empty">
+              <div class="empty-icon">◌</div>
+              <p>まだ実行履歴がありません。上の「実行」から収集を開始してください。</p>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <!-- ===== ログ閲覧タブ ===== -->
+      <section class="tab-panel hidden" id="panel-logs" data-panel="logs">
+        <aside class="sidebar">
+          <div class="field" style="margin-bottom:10px">
+            <label for="input-search">全ログ検索</label>
+            <input class="input mono" id="input-search" placeholder="キーワード">
+          </div>
+          <div id="search-results" class="col"></div>
+          <div class="divider"></div>
+          <div class="card-title">案件 / 作業</div>
+          <div id="logs-tree" class="col"></div>
+        </aside>
+        <main class="main">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <span class="mono muted" id="logs-current-path">ファイルを選択してください</span>
+          </div>
+          <pre class="code" id="logs-content" style="margin-top:8px; white-space:pre-wrap"></pre>
+          <div class="empty" id="logs-empty">
+            <div class="empty-icon">◌</div>
+            <p>左のツリーからログファイルを選択してください。</p>
+          </div>
+        </main>
+      </section>
+
+      <!-- ===== 差分タブ ===== -->
+      <section class="tab-panel hidden" id="panel-diff" data-panel="diff">
+        <main class="main" style="width:100%">
+          <div class="card">
+            <div class="row" style="gap: var(--gap)">
+              <div class="field grow">
+                <label for="select-diff-a">作業前（left）</label>
+                <select class="select" id="select-diff-a"></select>
+              </div>
+              <div class="field grow">
+                <label for="select-diff-b">作業後（right）</label>
+                <select class="select" id="select-diff-b"></select>
+              </div>
+              <button class="btn btn-primary" id="btn-diff-run" type="button">比較</button>
+              <div class="field">
+                <label>表示</label>
+                <div class="tabs" id="diff-mode-tabs">
+                  <button class="tab active" data-mode="side" type="button">Side-by-side</button>
+                  <button class="tab" data-mode="unified" type="button">Unified</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:var(--gap)">
+            <div id="diff-side" class="mono"></div>
+            <pre class="code mono hidden" id="diff-unified"></pre>
+            <div class="empty" id="diff-empty">
+              <div class="empty-icon">◌</div>
+              <p>2つのログファイルを選んで「比較」を押してください。</p>
+            </div>
+          </div>
+        </main>
+      </section>
+
+    </div>
+  </div>
+
+  <div id="toast-root"></div>
+
+  <script src="/assets/base.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

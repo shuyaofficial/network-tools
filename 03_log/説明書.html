@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  manual.template.html — 各アプリ「説明書.html」の共通骨格
+  使い方: このファイルをコピーし、(1) --ac をアプリのアクセント色に
+  (2) プレースホルダを実内容に置換する。CSSは変更しない。
+  単一HTML・外部依存ゼロ。DESIGN.md のトークン準拠。
+  ============================================================ -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>事後ログ取得・管理 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#F472B6; /* ← アプリのアクセント色に置換 */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>事後ログ取得・管理</h1>
+    <span class="port">:8603</span>
+  </div>
+  <p class="hero-sub">作業前後の show コマンド証跡をSSHで一括取得し、案件・作業名で整理して保存する。取得済みログはそのまま before/after を突き合わせ、差分で変更点だけを確認できる。</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <div class="screen">
+    <div class="bar"><i aria-hidden="true"></i> 事後ログ取得・管理 — port 8603</div>
+    <div class="body">
+      <div class="side">
+        <span class="tagm">①</span><br>
+        デバイス一覧<br>
+        （チェック＋追加）
+      </div>
+      <div class="stage">
+        <span class="tagm">②</span> 案件名／作業名／フェーズ／コマンドセット／<b style="color:var(--text)">実行</b><br><br>
+        <span class="tagm">③</span> 実行状況・実行履歴テーブル
+      </div>
+    </div>
+  </div>
+  <p class="lede" style="margin-top:10px">
+    画面上部のタブで「実行」「ログ閲覧」「差分」を切り替える。上のワイヤーは実行タブの構成。</p>
+  <ul class="legend">
+    <li><span class="k">①</span> 左サイドバー: デバイスのチェックボックス選択と「追加」ボタン。各行の「編集」からホスト・認証情報を変更。</li>
+    <li><span class="k">②</span> 案件名・作業名の入力欄、フェーズ切替（作業前／作業後）、コマンドセット選択、「実行」ボタン。</li>
+    <li><span class="k">③</span> 実行するとデバイスごとの進行状況カードが表示され、完了後は実行履歴テーブルに積み上がる。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+
+  <div class="flowbox">
+    <h3><span class="n">A</span> デバイスを登録する</h3>
+    <ol class="steps">
+      <li>「実行」タブ左の<b>追加</b>を押す。</li>
+      <li>デバイス名・ホスト・ポート・device_type・ユーザー名を入力する。</li>
+      <li>パスワード（必要なら enable secret も）を入力して<b>保存</b>。保存後は一覧に「保存済み（変更する場合のみ入力）」と表示され、画面上にパスワードそのものは再表示されない。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">B</span> 作業前ログを一括取得する</h3>
+    <ol class="steps">
+      <li>案件名（例: 本社L3更改）と作業名（例: VLAN追加）を入力する。</li>
+      <li>フェーズを<b>作業前</b>にし、コマンドセットを選ぶ（既定は「標準・作業前」）。</li>
+      <li>左のデバイス一覧でチェックを付けて<b>実行</b>を押す。</li>
+      <li>実行状況カードにデバイスごとの成功／失敗が表示される。1台が失敗しても他のデバイスの収集は継続する。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">C</span> 作業後に差分で確認する</h3>
+    <ol class="steps">
+      <li>同じ案件・作業でフェーズを<b>作業後</b>にして同様に実行する。</li>
+      <li>「差分」タブを開き、作業前（left）と作業後（right）のログファイルをそれぞれ選ぶ。</li>
+      <li><b>比較</b>を押すと Side-by-side／Unified の2表示で差分が出る。表示切替は右上のタブで行う。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  <table>
+    <thead><tr><th>機能</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>デバイス管理</td><td>名前・ホスト・ポート・device_type（cisco_ios / cisco_xe / cisco_nxos / cisco_asa / juniper_junos / arista_eos）・ユーザー名・パスワード・enable secret を登録。編集画面で入力した項目だけが上書きされ、未入力なら既存値を維持する。</td></tr>
+      <tr><td>コマンドセット</td><td>プリセット「標準・作業前」「標準・作業後」（show version / show running-config / show ip interface brief / show ip route / show cdp neighbors / show logging）に加え、自作のコマンドセットも作成できる。</td></tr>
+      <tr><td>フェーズ切替</td><td>「作業前」「作業後」をタブで切替。ログファイル名にそのまま反映され、差分比較の対象を区別する。</td></tr>
+      <tr><td>一括実行</td><td>選択した複数デバイスへ順に接続してコマンドセットを実行。実行状況カードにデバイスごとの成功／失敗と、失敗時のエラー内容を表示する。</td></tr>
+      <tr><td>実行履歴</td><td>ID・案件・作業・フェーズ・開始時刻・状態（実行中／完了／一部失敗／失敗）を一覧表示。</td></tr>
+      <tr><td>ログ閲覧</td><td>案件／作業のツリーからログファイルを選ぶと全文を表示。上部の検索欄で全ログを横断キーワード検索し、ヒット行から該当ファイルへジャンプできる。</td></tr>
+      <tr><td>差分比較</td><td>任意の2ファイルを選んで比較。Side-by-side（左右2カラム）と Unified（従来diff形式）を切替表示。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+
+  <details>
+    <summary>デバイスへの接続に失敗する</summary>
+    <div class="a">まずデバイスへの到達性とSSHの有効化、登録した認証情報（ユーザー名・パスワード）を確認する。接続にはまず netmiko を使い、利用できない環境では paramiko の生シェル接続に自動フォールバックする。containerlab (clab) 環境では Docker が起動していることと、管理ネットワークの経路が通っていることが前提になる。</div>
+  </details>
+  <details>
+    <summary>取得したログが途中で切れていた</summary>
+    <div class="a">以前はプロンプト検出の正規表現が緩く、show 出力中のバナー行や「description ### ...」のような `#` を含む行に誤マッチして取得を打ち切ることがあった。現在はホスト名相当の文字列＋末尾の `>` か `#` にのみマッチするよう厳密化済み。それでも特殊なプロンプト形式の機器では発生し得るため、実行状況カードのエラー内容を確認してほしい。</div>
+  </details>
+  <details>
+    <summary>デバイスのパスワードを変えたい</summary>
+    <div class="a">デバイス一覧の「編集」を開き、パスワード欄・enable secret 欄に新しい値を入力して保存する。空欄のまま保存すると既存の認証情報は変更されない。</div>
+  </details>
+  <details>
+    <summary>ログはどこに保存される？</summary>
+    <div class="a"><code>data/logs/&lt;案件名&gt;/&lt;作業名&gt;/</code> 配下に、デバイス名・フェーズ・取得日時を含むファイル名でプレーンテキスト保存される。アプリの外から直接開いても読める。</div>
+  </details>
+  <details>
+    <summary>実行中に一部のデバイスだけ失敗した場合は？</summary>
+    <div class="a">実行履歴の状態は「一部失敗」になる。実行状況カードで失敗したデバイスとエラー内容を確認し、必要な機器だけ選び直して再実行すればよい。</div>
+  </details>
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  <table>
+    <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>data/app.db</td><td>デバイス情報（パスワードは含まない）、コマンドセット、実行履歴（runs / run_items）を保存する SQLite。</td></tr>
+      <tr><td>data/credentials.json</td><td>デバイスのパスワード・enable secret。ファイルパーミッション 0600 で保存され、API・画面応答には <code>has_password</code> フラグのみが返る。パスワード自体は一切再表示されない。</td></tr>
+      <tr><td>data/logs/&lt;案件&gt;/&lt;作業&gt;/</td><td>取得したログの実体。ヘッダー（デバイス名・host・取得日時・コマンド一覧）付きのプレーンテキスト。</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok">サーバは 127.0.0.1 固定でLAN外には公開されない。認証情報ファイルは 0600 で保護され、画面・API経由での再表示は行わない設計。</div>
+</section>
+
+<footer>
+  03_log 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>

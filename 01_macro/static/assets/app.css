@@ -1,0 +1,70 @@
+:root { --accent: #8B5CF6; }
+
+/* ---------- サイドバー: テンプレ一覧 ---------- */
+.tpl-category {
+  font-size: var(--t-sm);
+  color: var(--faint);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin: 4px 0 2px;
+}
+.tpl-category:first-child { margin-top: 0; }
+
+.tpl-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.tpl-item:hover { background: var(--card); }
+.tpl-item.active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.tpl-item .tpl-name { font-size: var(--t-base); font-weight: 600; }
+.tpl-item .tpl-desc { font-size: var(--t-sm); color: var(--muted); }
+
+/* ---------- メイン: フォーム + プレビュー ---------- */
+.tpl-header { margin-bottom: var(--gap); }
+.tpl-header .tpl-title { font-size: var(--t-lg); font-weight: 600; margin-bottom: 4px; }
+.tpl-header .tpl-summary { color: var(--muted); font-size: var(--t-base); }
+
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .work-grid { grid-template-columns: 1fr; }
+}
+
+.form-card, .preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.preview-card .preview-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preview-card pre.code {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.list-hint {
+  font-size: var(--t-sm);
+  color: var(--faint);
+}

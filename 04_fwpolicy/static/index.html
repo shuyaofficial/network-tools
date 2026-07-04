@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FWポリシー管理 — ネットワークツール</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="shell">
+
+    <header class="topbar">
+      <span class="app-mark" aria-hidden="true"></span>
+      <h1 class="app-name">FWポリシー管理</h1>
+      <span class="app-sub">port 8604</span>
+      <span class="spacer"></span>
+      <button class="badge analysis-badge" id="analysis-badge" hidden aria-live="polite">
+        <span class="dot idle" id="analysis-dot"></span>
+        <span id="analysis-badge-text">問題 0 件</span>
+      </button>
+      <div class="dropdown">
+        <button class="btn btn-ghost" id="btn-export">エクスポート ▾</button>
+        <div class="dropdown-menu" id="export-menu" hidden role="menu">
+          <div class="menu-label">出力形式</div>
+          <button data-export="csv" role="menuitem">CSV（列そのまま）</button>
+          <button data-export="asa" role="menuitem">Cisco ASA 構文</button>
+          <button data-export="fortigate" role="menuitem">FortiGate 構文</button>
+          <div class="menu-label">取り込み</div>
+          <button data-export="import" role="menuitem">CSV インポート…</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-add">ルール追加</button>
+    </header>
+
+    <div class="layout">
+      <main class="main">
+
+        <!-- パケットマッチ検索 -->
+        <section class="card match-bar" aria-label="パケットマッチ検索">
+          <div class="field f-ip">
+            <label for="m-src">送信元IP</label>
+            <input class="input mono" id="m-src" placeholder="10.1.2.3" autocomplete="off">
+          </div>
+          <div class="field f-ip">
+            <label for="m-dst">宛先IP</label>
+            <input class="input mono" id="m-dst" placeholder="8.8.8.8" autocomplete="off">
+          </div>
+          <div class="field f-proto">
+            <label for="m-proto">プロトコル</label>
+            <select class="select" id="m-proto">
+              <option value="tcp">tcp</option>
+              <option value="udp">udp</option>
+              <option value="icmp">icmp</option>
+            </select>
+          </div>
+          <div class="field f-port">
+            <label for="m-port">ポート</label>
+            <input class="input mono" id="m-port" placeholder="80" autocomplete="off">
+          </div>
+          <div class="match-actions">
+            <button class="btn" id="btn-match">検索</button>
+            <button class="btn btn-ghost" id="btn-match-clear">クリア</button>
+          </div>
+        </section>
+        <div id="match-result-wrap"></div>
+
+        <!-- ルール表 -->
+        <section class="card rules-card">
+          <div class="rules-head">
+            <span class="title">ルール（上から順に評価）</span>
+            <span class="muted" id="rules-count"></span>
+          </div>
+          <div class="rules-scroll">
+            <table class="tbl" id="rules-tbl">
+              <thead>
+                <tr>
+                  <th>seq</th>
+                  <th>有効</th>
+                  <th>名前</th>
+                  <th>送信元</th>
+                  <th>宛先</th>
+                  <th>サービス</th>
+                  <th>アクション</th>
+                  <th>コメント</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="rules-body"></tbody>
+            </table>
+          </div>
+          <div id="rules-empty"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- 分析パネル -->
+  <aside class="analysis-panel" id="analysis-panel" aria-label="分析結果" aria-hidden="true">
+    <div class="panel-head">
+      <span class="p-title">分析結果</span>
+      <button class="btn btn-ghost btn-sm" id="btn-panel-close" aria-label="閉じる">✕</button>
+    </div>
+    <div class="panel-body" id="analysis-body"></div>
+  </aside>
+
+  <!-- 非表示 file input（CSVインポート用） -->
+  <input type="file" id="import-file" accept=".csv,text/csv" hidden>
+
+  <div id="toast-root"></div>
+
+  <script src="/assets/base.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

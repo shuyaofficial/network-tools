@@ -1,0 +1,97 @@
+:root { --accent: #F472B6; }
+
+/* ---- レイアウト: タブごとの実領域を通常の .layout の中身として扱う ---- */
+.tab-panel { display: flex; flex: 1; min-height: 0; width: 100%; }
+.tab-panel.hidden { display: none; }
+
+/* ---- デバイス一覧（サイドバー） ---- */
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+.device-item:hover { background: var(--card); }
+.device-item .device-name { font-weight: 600; }
+.device-item .device-host { font-family: var(--font-mono); font-size: .82em; color: var(--muted); }
+.device-item .device-meta { flex: 1; min-width: 0; }
+.device-item .device-actions { display: flex; gap: 4px; }
+
+/* ---- 実行進捗 ---- */
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.progress-item:last-child { border-bottom: none; }
+.progress-item .progress-name { flex: 1; min-width: 0; }
+.progress-item .progress-error { color: var(--err); font-size: var(--t-sm); }
+
+/* ---- ログ閲覧ツリー ---- */
+.tree-case { margin-bottom: 6px; }
+.tree-case-name { font-weight: 600; font-size: var(--t-sm); color: var(--muted); padding: 4px 2px; }
+.tree-work-name { font-size: var(--t-sm); color: var(--faint); padding: 2px 2px 2px 10px; }
+.tree-file {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 4px 4px 18px;
+  font-family: var(--font-mono);
+  font-size: .82em;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.tree-file:hover { background: var(--card); }
+.tree-file.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+
+.search-hit {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px;
+  border: none;
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: var(--t-sm);
+}
+.search-hit:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.search-hit .hit-path { color: var(--muted); font-family: var(--font-mono); font-size: .8em; display: block; }
+.search-hit .hit-line { font-family: var(--font-mono); }
+
+/* ---- コード表示 ---- */
+.code {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--pad);
+  font-family: var(--font-mono);
+  font-size: .85em;
+  line-height: 1.55;
+  overflow: auto;
+  max-height: calc(100vh - 260px);
+}
+
+/* ---- 差分 side-by-side ---- */
+.diff-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .82em; }
+.diff-table td {
+  padding: 1px 8px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  vertical-align: top;
+  border-bottom: 1px solid transparent;
+}
+.diff-table td.lineno { color: var(--faint); width: 40px; text-align: right; user-select: none; }
+.diff-table tr.diff-insert td.right-cell { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.diff-table tr.diff-delete td.left-cell { background: color-mix(in srgb, var(--err) 14%, transparent); color: var(--err); }
+.diff-table tr.diff-replace td.left-cell { background: color-mix(in srgb, var(--err) 10%, transparent); }
+.diff-table tr.diff-replace td.right-cell { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.diff-table tr.diff-equal td { color: var(--muted); }

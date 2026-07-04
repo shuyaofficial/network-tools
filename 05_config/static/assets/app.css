@@ -1,0 +1,121 @@
+:root { --accent: #818CF8; }
+
+/* ---------- デバイス一覧（サイドバー） ---------- */
+.device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.device-item:hover { background: var(--card); }
+.device-item.active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.device-item .di-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.device-item .di-host {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.device-item .di-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+/* ---------- デバイス詳細 ---------- */
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.detail-name { font-size: var(--t-lg); font-weight: 600; }
+
+.diff-toolbar {
+  margin-bottom: var(--gap);
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- diff 表示 ---------- */
+#diff-panel { margin-bottom: var(--gap); overflow-x: auto; }
+.diff-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  font-family: var(--font-mono);
+  font-size: .82rem;
+}
+.diff-side .diff-col { min-width: 0; }
+.diff-side .diff-row {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  gap: 8px;
+  padding: 1px 6px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.diff-side .diff-lineno { color: var(--faint); text-align: right; user-select: none; }
+.diff-unified {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}
+
+/* ---------- スナップショット行選択 ---------- */
+.snap-select { cursor: pointer; }
+
+/* ---------- 検索結果 ---------- */
+.search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.search-hit .sh-meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.search-hit .sh-snippet {
+  font-family: var(--font-mono);
+  font-size: .85em;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.search-hit mark {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--text);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.main { display: flex; flex-direction: column; }
+#view-devices, #view-search { display: flex; flex-direction: column; gap: var(--gap); flex: 1; min-height: 0; }

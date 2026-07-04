@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>コンフィグ管理 — ネットワークツール</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="shell">
+
+    <header class="topbar">
+      <span class="app-mark" aria-hidden="true"></span>
+      <h1 class="app-name">コンフィグ管理</h1>
+      <span class="app-sub">port 8605</span>
+      <span class="spacer"></span>
+      <div class="tabs" id="view-tabs" role="tablist">
+        <button class="tab active" data-view="devices" role="tab" aria-selected="true">デバイス</button>
+        <button class="tab" data-view="search" role="tab" aria-selected="false">検索</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="device-sidebar">
+        <button class="btn btn-primary" id="btn-add-device">＋ デバイス追加</button>
+        <div id="device-list" class="device-list"></div>
+      </aside>
+
+      <main class="main">
+        <!-- デバイスビュー -->
+        <section id="view-devices">
+          <div id="devices-empty" class="empty hidden">
+            <div class="empty-icon">◌</div>
+            <p>まだデバイスがありません。最初のデバイスを追加してください。</p>
+            <button class="btn btn-primary" id="btn-add-device-empty">デバイスを追加</button>
+          </div>
+
+          <div id="device-detail" class="hidden">
+            <div class="detail-head">
+              <div class="col">
+                <div class="row">
+                  <span class="dot idle" id="detail-dot"></span>
+                  <span class="detail-name" id="detail-name"></span>
+                </div>
+                <span class="mono muted" id="detail-host"></span>
+              </div>
+              <span class="spacer"></span>
+              <button class="btn btn-ghost" id="btn-edit-device">編集</button>
+              <button class="btn btn-ghost" id="btn-import">ファイルから投入</button>
+              <button class="btn btn-primary" id="btn-fetch">取得</button>
+            </div>
+
+            <div class="row diff-toolbar hidden" id="diff-toolbar">
+              <span class="muted">比較: <span class="mono" id="diff-a-label">--</span> と <span class="mono" id="diff-b-label">--</span></span>
+              <div class="tabs" id="diff-view-tabs">
+                <button class="tab active" data-diffview="side">side-by-side</button>
+                <button class="tab" data-diffview="unified">unified</button>
+              </div>
+              <span class="spacer"></span>
+              <button class="btn btn-sm btn-ghost" id="btn-clear-diff">選択解除</button>
+            </div>
+
+            <div id="diff-panel" class="card hidden"></div>
+
+            <div id="snapshots-empty" class="empty hidden">
+              <div class="empty-icon">◌</div>
+              <p>まだスナップショットがありません。「取得」または「ファイルから投入」で作成してください。</p>
+            </div>
+
+            <table class="tbl" id="snapshots-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>取得日時</th>
+                  <th>行数</th>
+                  <th>差分</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="snapshots-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 検索ビュー -->
+        <section id="view-search" class="hidden">
+          <div class="row">
+            <input type="text" class="input grow" id="search-input" placeholder="全スナップショットを検索（例: hostname, interface）">
+            <button class="btn btn-primary" id="btn-search">検索</button>
+          </div>
+          <div id="search-empty" class="empty hidden">
+            <div class="empty-icon">◌</div>
+            <p>検索結果はまだありません。キーワードを入力して検索してください。</p>
+          </div>
+          <div id="search-results" class="col"></div>
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+  <div id="toast-root"></div>
+
+  <template id="tpl-snapshot-content">
+    <div class="col">
+      <div class="row">
+        <span class="modal-title" style="margin:0">スナップショット <span data-el="ts"></span></span>
+      </div>
+      <pre class="code mono" data-el="content" style="max-height:60vh"></pre>
+    </div>
+  </template>
+
+  <template id="tpl-import-form">
+    <div class="col">
+      <div class="modal-title">ファイルから投入</div>
+      <div class="field">
+        <label for="import-content">コンフィグ本文</label>
+        <textarea class="textarea mono" id="import-content" rows="16" placeholder="running-config の内容を貼り付けてください"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-act="cancel">キャンセル</button>
+        <button class="btn btn-primary" data-act="submit">投入</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-device-form">
+    <div class="col">
+      <div class="modal-title" data-el="title">デバイス追加</div>
+      <div class="field">
+        <label for="f-name">名前</label>
+        <input class="input" id="f-name" maxlength="100" placeholder="例: core-sw01">
+      </div>
+      <div class="field">
+        <label for="f-host">ホスト</label>
+        <input class="input mono" id="f-host" maxlength="253" placeholder="例: 192.168.1.1">
+      </div>
+      <div class="row">
+        <div class="field grow">
+          <label for="f-port">ポート</label>
+          <input class="input mono" id="f-port" type="number" min="1" max="65535" value="22">
+        </div>
+        <div class="field grow">
+          <label for="f-type">device_type</label>
+          <input class="input mono" id="f-type" value="cisco_ios">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-username">ユーザー名</label>
+        <input class="input" id="f-username" maxlength="100">
+      </div>
+      <div class="field">
+        <label for="f-password">パスワード <span class="faint" data-el="pw-hint"></span></label>
+        <input class="input" id="f-password" type="password" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="f-secret">enable secret（任意）</label>
+        <input class="input" id="f-secret" type="password" autocomplete="new-password">
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-act="cancel">キャンセル</button>
+        <button class="btn btn-primary" data-act="submit">保存</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="/assets/base.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

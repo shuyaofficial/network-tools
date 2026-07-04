@@ -1,0 +1,62 @@
+:root { --accent: #34D399; }
+
+/* ---------- ターゲットグリッド ---------- */
+.target-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+}
+
+.target-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tc-name {
+  font-weight: 600;
+  font-size: var(--t-lg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tc-host {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.tc-rtt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.tc-loss {
+  font-size: var(--t-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-spark {
+  width: 100%;
+  height: 52px;
+  display: block;
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+}
+
+.tc-actions {
+  display: flex;
+  gap: 6px;
+}
+.tc-actions .btn { flex: 1; }
+
+/* ---------- モーダル内フォーム ---------- */
+.target-form { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- 全体の空き ---------- */
+.main { display: flex; flex-direction: column; }

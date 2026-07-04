@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  説明書.html — Ping実行・確認（02_ping） 取扱説明書
+  manual.template.html から生成。CSSは変更していない。
+  ============================================================ -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping実行・確認 説明書 — ネットワークツール</title>
+<style>
+  :root{
+    --bg-0:#0B0F1A; --bg-1:#111827; --bg-2:#0E1322;
+    --text:#E5E7EB; --muted:#9CA3AF; --faint:#6B7280;
+    --line:rgba(255,255,255,.09); --card:rgba(255,255,255,.04);
+    --ok:#34D399; --warn:#FBBF24; --err:#F87171;
+    --ac:#34D399; /* Ping実行・確認: green */
+    --font-ui:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --font-mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+    --r-lg:14px; --r-md:10px; --r-sm:7px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg-0);color:var(--text);font-family:var(--font-ui);
+    font-size:clamp(.92rem,.85rem+.3vw,1.02rem);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 clamp(16px,4vw,36px) 80px}
+  a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+  .mono{font-family:var(--font-mono);font-size:.86em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(1.3rem,1.05rem+1.2vw,1.75rem);margin:0 0 4px;letter-spacing:.01em}
+  .sec{margin-top:clamp(48px,4vw+26px,80px)}
+  .sec-label{font-family:var(--font-mono);font-size:.72rem;color:var(--faint);letter-spacing:.18em;margin-bottom:8px}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:620px}
+
+  /* hero */
+  header{padding:clamp(56px,8vw,96px) 0 0}
+  .crumb{font-family:var(--font-mono);font-size:.75rem;color:var(--faint);margin-bottom:20px}
+  .crumb a{color:var(--faint)}
+  .app-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-line .dot{width:12px;height:12px;border-radius:50%;background:var(--ac);
+    box-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent);flex-shrink:0}
+  h1{font-size:clamp(1.9rem,1.2rem+3.6vw,3.2rem);margin:0;letter-spacing:-.02em;line-height:1.15}
+  .port{font-family:var(--font-mono);font-size:.8rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:2px 12px}
+  .hero-sub{color:var(--muted);margin-top:14px;max-width:640px}
+
+  /* パネル・コード */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+  pre.sh{font-family:var(--font-mono);font-size:.84rem;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;overflow-x:auto;margin:0;line-height:1.7}
+  pre.sh .c{color:var(--faint)} pre.sh .p{color:var(--ac)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--bg-2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+
+  /* 画面の見かた */
+  .screen{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-top:6px}
+  .screen .bar{display:flex;align-items:center;gap:8px;background:var(--bg-1);
+    border-bottom:1px solid var(--line);padding:8px 14px;font-size:.82rem}
+  .screen .bar i{width:8px;height:8px;border-radius:50%;background:var(--ac);flex-shrink:0}
+  .screen .body{display:grid;grid-template-columns:180px 1fr;min-height:150px}
+  .screen .side{background:var(--bg-1);border-right:1px solid var(--line);padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .stage{padding:12px;font-size:.78rem;color:var(--muted)}
+  .screen .tagm{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:4px;padding:0 6px;margin-bottom:6px}
+  @media (max-width:640px){.screen .body{grid-template-columns:1fr}.screen .side{border-right:none;border-bottom:1px solid var(--line)}}
+  .legend{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .legend li{display:flex;gap:10px;font-size:.88rem;color:var(--muted)}
+  .legend .k{font-family:var(--font-mono);color:var(--ac);flex-shrink:0;width:1.4em;text-align:center}
+
+  /* 手順（ワークフロー） */
+  .flowbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:20px 22px;margin-bottom:14px}
+  .flowbox h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .flowbox h3 .n{font-family:var(--font-mono);font-size:.72rem;color:var(--ac);
+    border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:999px;padding:1px 9px;flex-shrink:0}
+  ol.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+  ol.steps li{color:var(--muted)}
+  ol.steps li::marker{color:var(--ac);font-family:var(--font-mono);font-size:.85em}
+  ol.steps b{color:var(--text);font-weight:600}
+
+  /* リファレンス表 */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-weight:500;font-size:.76rem;color:var(--muted);padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  td:first-child{white-space:nowrap}
+
+  /* FAQ */
+  details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:.92rem;list-style:none;
+    display:flex;align-items:center;gap:10px;transition:background .2s var(--ease)}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋";font-family:var(--font-mono);color:var(--ac);flex-shrink:0}
+  details[open] summary::before{content:"−"}
+  summary:hover{background:rgba(255,255,255,.03)}
+  details .a{padding:0 16px 14px 40px;color:var(--muted);font-size:.88rem}
+
+  /* 注意・補足 */
+  .note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 6%,transparent);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:.86rem;color:var(--muted);margin-top:14px}
+  .note.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,transparent)}
+
+  footer{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.76rem;font-family:var(--font-mono)}
+  footer a{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="crumb"><a href="../README.md">ネットワークツール</a> / 説明書</div>
+  <div class="app-line">
+    <span class="dot" aria-hidden="true"></span>
+    <h1>Ping実行・確認</h1>
+    <span class="port">:8602</span>
+  </div>
+  <p class="hero-sub">複数ターゲットの死活をカードで並べて監視し続けるダッシュボード。RTTとloss%がリアルタイムに流れ、障害の瞬間をスパークラインで捉える。</p>
+</header>
+
+<section class="sec">
+  <div class="sec-label">01 — QUICK START</div>
+  <h2>起動する</h2>
+  <div class="panel">
+    <pre class="sh"><span class="c"># このフォルダで1コマンド（初回のみ依存を自動導入・要ネット接続）</span>
+<span class="p">bash</span> start.sh</pre>
+    <p style="margin:12px 0 0;color:var(--muted);font-size:.88rem">
+      ブラウザが自動で開く。2回目以降は数秒で起動。<code>NT_NO_OPEN=1 bash start.sh</code> で自動オープン抑止。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-label">02 — SCREEN</div>
+  <h2>画面の見かた</h2>
+  <div class="screen">
+    <div class="bar"><i aria-hidden="true"></i> Ping実行・確認 ・ port 8602 ・ <span class="mono" style="color:var(--muted);font-size:.9em">実行中 N</span></div>
+    <div class="body" style="grid-template-columns:1fr">
+      <div class="stage">
+        <span class="tagm">①</span> topbarに <b style="color:var(--text)">＋ ターゲット追加</b> ／ <b style="color:var(--text)">全て停止</b> ／ <b style="color:var(--text)">全て開始</b>（主要アクション）。<br><br>
+        <span class="tagm">②</span> カードグリッド。1ターゲット＝1カード。カード内: 状態dot＋名前 → ホスト → RTT大表示・loss% → <span class="tagm">③</span> スパークライン → 開始/停止・CSV・削除。
+      </div>
+    </div>
+  </div>
+  <ul class="legend">
+    <li><span class="k">①</span> topbar: 実行中バッジ（監視中のターゲット数）と一括操作ボタン。サイドバーはなく、作業領域全体がカードグリッド。</li>
+    <li><span class="k">②</span> ターゲットカード: 状態ドット（idle/ok/err）＋名前、ホスト（等幅表示）、現在RTTの大きな数字、直近loss%を表示。</li>
+    <li><span class="k">③</span> スパークライン: 直近サンプルのRTTを折れ線で、失敗サンプルを赤い点で描画するCanvas。カード下部の <b style="color:var(--text)">開始/停止</b> ・ <b style="color:var(--text)">CSV</b> ・ <b style="color:var(--text)">削除</b> と併記される。</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <div class="sec-label">03 — WORKFLOWS</div>
+  <h2>基本の使い方</h2>
+
+  <div class="flowbox">
+    <h3><span class="n">A</span> ターゲットを追加して監視を始める</h3>
+    <ol class="steps">
+      <li>topbarの <b>＋ ターゲット追加</b>（データが0件のときは中央の <b>ターゲットを追加</b>）を押す。</li>
+      <li>モーダルで「名前」「ホスト（IP / ホスト名）」「グループ（任意）」「監視間隔（秒・0.2〜10）」を入力し、<b>追加</b> を押す。</li>
+      <li>カードが追加されたら、そのカードの <b>開始</b> を押すか、topbarの <b>全て開始</b> で一括開始する。</li>
+      <li>状態ドットが緑（ok）に変わり、RTTとスパークラインが流れ始めれば監視中。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">B</span> 障害の瞬間を見る</h3>
+    <ol class="steps">
+      <li>対象ホストが応答しなくなると、そのカードの状態ドットが赤（err）に変わる。</li>
+      <li>スパークライン上に失敗サンプルが赤い点として打刻される。</li>
+      <li>直近60サンプルに基づくloss%が上昇していく。復旧すればドットは緑に戻る。</li>
+    </ol>
+  </div>
+
+  <div class="flowbox">
+    <h3><span class="n">C</span> 記録をCSVで残す</h3>
+    <ol class="steps">
+      <li>記録を残したいカードの <b>CSV</b> を押す。</li>
+      <li><code class="mono">history_&lt;target_id&gt;.csv</code>（ts / rtt_ms / ok の列）がダウンロードされる。</li>
+      <li>保持されるのは直近3600サンプル（1秒間隔で約1時間分）まで。それより古い区間はCSVにも残らないため、必要な時に早めに書き出すこと。</li>
+    </ol>
+  </div>
+
+</section>
+
+<section class="sec">
+  <div class="sec-label">04 — REFERENCE</div>
+  <h2>機能リファレンス</h2>
+  <table>
+    <thead><tr><th>機能</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>ターゲット追加</td><td>名前・ホスト・グループ（任意）・監視間隔（0.2〜10秒）を指定してターゲットを登録する。</td></tr>
+      <tr><td>開始 / 停止（個別）</td><td>カード単位でping監視ループを開始・停止する。</td></tr>
+      <tr><td>全て開始 / 全て停止</td><td>登録済み全ターゲットの監視を一括で開始・停止する。</td></tr>
+      <tr><td>ライブRTT表示</td><td>SSE（Server-Sent Events）でサーバから配信されるサンプルを受け取り、現在RTTを即時反映する。</td></tr>
+      <tr><td>loss%（直近60サンプル）</td><td>直近60回分のサンプルのうち失敗した割合をパーセントで表示する。</td></tr>
+      <tr><td>スパークライン</td><td>直近サンプルのRTT推移を折れ線で、失敗サンプルを赤点でCanvas描画する。</td></tr>
+      <tr><td>CSVエクスポート</td><td>ターゲットごとの履歴（ts / rtt_ms / ok）をCSVでダウンロードする。</td></tr>
+      <tr><td>削除</td><td>ターゲットを監視停止のうえ一覧から削除する（確認ダイアログあり）。</td></tr>
+      <tr><td>自動再接続</td><td>ブラウザとサーバ間のSSE接続が切れた場合、3秒後に自動で再接続する。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-label">05 — FAQ</div>
+  <h2>こんなときは</h2>
+
+  <details>
+    <summary>応答がないホストで動作を確認したい</summary>
+    <div class="a">ドキュメント用に予約されたTEST-NETアドレス（例: <code class="mono">192.0.2.1</code>）はグローバルに未使用のため、意図的に「応答なし」を再現するテスト用ホストとして使える。</div>
+  </details>
+
+  <details>
+    <summary>ブラウザを閉じたら監視は止まる？</summary>
+    <div class="a">監視ループはサーバ側（uvicornプロセス）で継続するため、ブラウザを閉じても止まらない。再度ブラウザで開けば、その時点の状態から表示が追いつく。監視を止めたい場合はカードの<b>停止</b>／<b>全て停止</b>を使うか、アプリ自体（start.sh のプロセス）を終了する。</div>
+  </details>
+
+  <details>
+    <summary>保持されるデータの範囲はどこまで？</summary>
+    <div class="a">各ターゲットの履歴はメモリ上に直近3600サンプル（既定の1秒間隔なら約1時間分）だけ保持され、それを超えると古いサンプルから捨てられる。永続化したい場合は<b>CSV</b>でその都度書き出す。</div>
+  </details>
+
+  <details>
+    <summary>IPv6のホストは監視できる？</summary>
+    <div class="a">現状はIPv4のみに対応。/sbin/pingをIPv4想定のオプションで実行しているため、IPv6アドレスは未対応。</div>
+  </details>
+
+  <details>
+    <summary>監視間隔を短くしすぎるとどうなる？</summary>
+    <div class="a">監視間隔は0.2秒が下限。それより短い値は指定できず、モーダルの入力欄でも0.2未満は許可されない。</div>
+  </details>
+
+</section>
+
+<section class="sec">
+  <div class="sec-label">06 — DATA & SECURITY</div>
+  <h2>データの保存場所とセキュリティ</h2>
+  <table>
+    <thead><tr><th>ファイル</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code class="mono">data/targets.json</code></td><td>登録済みターゲット定義（id・名前・ホスト・グループ・監視間隔）のみ。認証情報は含まない。</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok">
+    ping実行はmacOS標準の <code class="mono">/sbin/ping</code> を1発ずつ実行する方式で、sudoは不要。127.0.0.1固定でLANには公開されない。RTT履歴自体はメモリ上のみに保持され、targets.json には残らない。
+  </div>
+</section>
+
+<footer>
+  02_ping 説明書 ／ スイート全体: <a href="../README.md">README.md</a> ・ <a href="../構築レポート.html">構築レポート</a> ／ デザイン規約: DESIGN.md
+</footer>
+
+</div>
+</body>
+</html>
